@@ -1,7 +1,7 @@
 # Current State
 
 Last updated: 2026-12-30
-Stage: Application prototype with device-local project drafts.
+Stage: Application prototype with device-local project drafts; P1-002 identity and tenancy requirements in progress.
 Repository: https://github.com/tyevs777/forge-ai-studio (main)
 
 ## Confirmed requirements
@@ -17,6 +17,8 @@ Next.js/React/TypeScript modular monolith; PostgreSQL; optional Supabase service
 
 ## Verified
 GitHub repository and documentation files exist. P1-001 and P1-001a are complete. The Next.js shell supports project-draft creation saved to browser local storage; create/reload, malformed saved data, and failed storage writes were exercised in the browser. Drafts are not account-synced and do not trigger AI generation. `npm run lint` and `npm run build` pass locally, and GitHub Actions run 52822711577 passed. F0-006 is complete. No Linux host setup, KVM validation, Firecracker VM boot, host manager API, authentication, PostgreSQL integration, or AI generation have been implemented or verified.
+
+P1-002 has a provider-neutral requirements draft in `docs/IDENTITY_TENANCY_REQUIREMENTS.md`: organizations are the agreed initial tenant boundary, personal workspaces are out of scope, and owner/admin/member roles are defined with ownership transfer and organization deletion restricted to owners. Authorization must be server-side and deny by default, with cross-tenant negative tests. Provider choice, detailed permissions, membership lifecycle, account recovery, retention and host-manager authentication remain unresolved; no identity implementation is claimed.
 
 ## Blockers
 Enable/verify Intel VT-x; select safe Linux host path after backup/storage review; prove /dev/kvm; implement and test platform components.

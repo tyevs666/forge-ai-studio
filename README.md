@@ -19,6 +19,7 @@ Firecracker requires a Linux host with KVM and access to `/dev/kvm`. Windows is 
 - `AGENTS.md` — mandatory instructions for coding agents.
 - `docs/PROJECT_OVERVIEW.md` — vision, capabilities and principles.
 - `docs/SYSTEM_ARCHITECTURE.md` — system boundaries and deployment topology.
+- `docs/IDENTITY_TENANCY_REQUIREMENTS.md` — provider-neutral identity, authorization and tenant-isolation requirements.
 - `docs/DATABASE_SCHEMA.md` — initial logical data model.
 - `docs/sandbox/` — Firecracker overview, host setup, networking, storage, Rust host manager, provisioning API and security.
 - `docs/roadmap/` — roadmap, task backlog and changelog.
