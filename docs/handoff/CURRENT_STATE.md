@@ -16,7 +16,7 @@ Hardware is appropriate for development and cautious experimentation, but memory
 Next.js/React/TypeScript modular monolith; PostgreSQL; optional Supabase services; Rust host manager/guest agent; Firecracker jailer; namespaces, TAP and nftables. Durable project source stays outside disposable VM disks.
 
 ## Verified
-GitHub repository and documentation files exist. P1-001 is complete: the Next.js application shell renders responsively, and `npm run lint` plus `npm run build` pass. GitHub Actions CI is configured but not yet verified on GitHub. No Linux host setup, KVM validation, Firecracker VM boot, host manager API or tests have been verified.
+GitHub repository and documentation files exist. P1-001 is complete: the Next.js application shell renders responsively, and `npm run lint` plus `npm run build` pass locally and in GitHub Actions run 52822576933. F0-006 is complete. No Linux host setup, KVM validation, Firecracker VM boot, host manager API or tests have been verified.
 
 ## Blockers
 Enable/verify Intel VT-x; select safe Linux host path after backup/storage review; prove /dev/kvm; implement and test platform components.

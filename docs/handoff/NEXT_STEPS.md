@@ -12,6 +12,6 @@
 Do not start public multi-tenant sandbox execution before security and isolation tests pass.
 
 ## Next three tracked tasks
-- F0-006: Verify the GitHub Actions workflow run.
 - F0-002: Enable and verify UEFI Intel VT-x.
 - F0-003: Select Linux host path after backup/storage review.
+- S1-001: Install Linux host (blocked until F0-003).

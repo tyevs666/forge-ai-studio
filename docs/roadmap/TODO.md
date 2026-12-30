@@ -8,7 +8,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 - [ ] F0-003 Choose safe Linux host path (BLOCKED by F0-002 and backup/storage review).
 - [x] F0-004 Create GitHub repo and main branch (DONE).
 - [x] F0-005 Commit documentation baseline (DONE after initial docs commit).
-- [ ] F0-006 Add CI formatting and Markdown validation (IN_PROGRESS; GitHub Actions lint/build workflow added, remote run pending).
+- [x] F0-006 Add CI lint and build workflow (DONE; run 52822576933 passed lint and build).
 
 ## S1 — Linux/KVM/Firecracker
 - [ ] S1-001 Install supported Linux host (BLOCKED by F0-003).
