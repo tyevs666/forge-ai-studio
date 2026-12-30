@@ -1,19 +1,20 @@
 # Next Steps
 
-1. Enter UEFI/BIOS and enable Intel VT-x / Intel Virtualization Technology if supported.
-2. Reboot Windows and verify virtualization in Task Manager or PowerShell.
-3. Confirm backups/recovery media and review disk layout before OS or partition changes.
-4. Choose Linux host path; prefer separate physical drive or dedicated Linux host.
-5. Install supported Linux only after checks above.
-6. Verify /dev/kvm read/write access.
-7. Pin Firecracker, validate environment and boot one minimal guest.
-8. Then begin Rust host manager.
+## Platform foundation
+1. Select and approve an identity provider plus sign-in, MFA, session, recovery and revocation policy.
+2. Implement the provider adapter and secure session lifecycle; keep the internal user ID stable across provider changes.
+3. Provision PostgreSQL with separate migration-owner and least-privileged runtime roles.
+4. Run `npm run db:migrate`; verify schema and migration checksum behavior.
+5. Add database-backed tests for RLS using the actual runtime role, including cross-tenant negative cases.
+6. Add last-active-owner protection and transactional ownership transfer.
+7. Implement organization creation/invitation flows and authenticated project API routes.
+8. Replace browser-only project drafts with organization-scoped server persistence after auth is live.
+
+## Sandbox prerequisites
+1. Enable and verify Intel VT-x in UEFI/BIOS.
+2. Confirm backups/recovery media and review disk layout before OS or partition changes.
+3. Choose Linux host path; prefer separate physical drive or dedicated Linux host.
+4. Verify `/dev/kvm` access, pin Firecracker and boot one minimal guest through jailer.
+5. Then begin Rust host-manager implementation.
 
 Do not start public multi-tenant sandbox execution before security and isolation tests pass.
-
-## Next tracked product tasks
-- P1-002: Resolve the remaining open decisions in `docs/IDENTITY_TENANCY_REQUIREMENTS.md`; then review and accept the requirements before choosing an auth provider.
-- P1-003: Add PostgreSQL migrations and tenant-scoped project persistence.
-- AI-001: Define the provider-neutral model gateway after server-side project foundations.
-
-Hardware remains a separate user prerequisite: enable/verify Intel VT-x, then choose the Linux host path after backup and storage review. Do not install Linux until those checks are complete.

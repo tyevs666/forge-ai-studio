@@ -1,47 +1,31 @@
 # Forge AI Studio
 
-An all-in-one AI development platform for professional developers and nontechnical creators. The platform combines AI-assisted coding, visual app building, agents, workflows, model routing, isolated project execution, and deployment management.
+An all-in-one AI development platform for professional developers and nontechnical creators.
 
-## Current architectural direction
-- Primary application: Next.js, React and TypeScript.
-- Backend: TypeScript modular monolith initially.
-- Data: PostgreSQL; Supabase services may be used selectively.
-- AI: provider-neutral gateway with streaming, tool calling, usage metering and project context.
-- Durable work: Temporal or an equivalent durable workflow engine.
-- Sandbox: self-operated Firecracker microVMs on Linux/KVM.
-- Host manager and guest agent: Rust.
-- Initial operator environment: Windows workstation; initial sandbox target: one Linux/KVM host.
+## Current architecture
+- Next.js, React and TypeScript modular monolith.
+- Self-hosted PostgreSQL with versioned migrations and row-level security.
+- Auth.js credentials authentication with bcrypt password hashing and revocable sessions.
+- Internal user IDs remain canonical; organization membership and tenant authorization are enforced server-side.
+- Rust host manager and Firecracker microVMs on Linux/KVM are planned; Windows remains the operator workstation.
 
-## Critical platform constraint
-Firecracker requires a Linux host with KVM and access to `/dev/kvm`. Windows is the operator workstation, not the native Firecracker host. Do not repartition or install Linux until firmware virtualization, storage, backups and recovery options are checked. See `docs/sandbox/HOST_SETUP.md`.
+## Getting started
+1. Install Node.js and Docker Desktop with Compose support.
+2. Run `npm ci`.
+3. Copy `.env.example` to `.env` and replace all placeholders with strong, distinct secrets.
+4. Generate `AUTH_SECRET` using `npx auth secret`.
+5. Start PostgreSQL with `docker compose up -d`.
+6. Apply schema migrations with `npm run db:migrate`.
+7. Start Forge with `npm run dev`.
+8. Create an account at `/register`, then sign in at `/login`.
 
-## Documentation map
-- `AGENTS.md` — mandatory instructions for coding agents.
-- `docs/PROJECT_OVERVIEW.md` — vision, capabilities and principles.
-- `docs/SYSTEM_ARCHITECTURE.md` — system boundaries and deployment topology.
-- `docs/IDENTITY_TENANCY_REQUIREMENTS.md` — provider-neutral identity, authorization and tenant-isolation requirements.
-- `docs/DATABASE_SCHEMA.md` — initial logical data model.
-- `docs/sandbox/` — Firecracker overview, host setup, networking, storage, Rust host manager, provisioning API and security.
-- `docs/roadmap/` — roadmap, task backlog and changelog.
-- `docs/decisions/` — architecture decision records.
-- `docs/handoff/` — current state, next steps, known issues and universal AI handoff prompt.
+The compose configuration binds PostgreSQL to localhost on host port **55432** (container port 5432). The non-default host port avoids a Windows port reservation conflict on 5432. It creates a dedicated non-superuser runtime role. Migrations use a separate owner connection. Never use the migration credentials for application traffic.
 
-## Immediate priorities
-1. Enable and verify Intel VT-x in UEFI/BIOS.
-2. Confirm backups and choose a safe Linux/KVM host path.
-3. Prove `/dev/kvm` access.
-4. Validate a pinned Firecracker release and boot one small guest.
-5. Begin Rust host-manager implementation only after the host prerequisites pass.
+## Validation
+- `npm run lint`
+- `npm run typecheck`
+- `npm test`
+- `npm run build`
 
-The current workstation has an Intel i5-12500 (6 cores/12 threads), approximately 16 GB RAM and a 512 GB NVMe SSD; firmware virtualization was reported disabled. Start with one small VM and benchmark before making concurrency assumptions.
-
-## Project status
-This repository currently establishes the architecture and documentation baseline. It does not claim that the application, Linux host, KVM, Firecracker lifecycle, or production security controls are implemented. The canonical task list is `docs/roadmap/TODO.md`.
-
-## Existing technology evaluation notes
-- Test Firecracker v1.19.0 against the host-manager design.
-- Build repeatable model benchmarks before choosing provider defaults.
-- Test pgvector index correctness before adoption.
-- Add OpenTelemetry-compatible agent and sandbox telemetry.
-- Keep provider-specific persistent environments behind adapters.
-- Evaluate vLLM only when suitable GPU hardware is available.
+## Documentation
+See `docs/PROJECT_OVERVIEW.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/IDENTITY_TENANCY_REQUIREMENTS.md`, `docs/DATABASE_SCHEMA.md`, `docs/roadmap/` and `docs/handoff/`.

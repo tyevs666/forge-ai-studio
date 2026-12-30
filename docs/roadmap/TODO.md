@@ -1,19 +1,19 @@
 # Master TODO
 
-Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with evidence.
+Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only with acceptance evidence.
 
 ## F0 — Discovery/repository
-- [x] F0-001 Collect workstation CPU/RAM/system/storage inventory (DONE; user supplied PowerShell output).
+- [x] F0-001 Collect workstation inventory (DONE; user supplied PowerShell output).
 - [ ] F0-002 Enable and verify UEFI Intel VT-x (BLOCKED; firmware reported disabled).
 - [ ] F0-003 Choose safe Linux host path (BLOCKED by F0-002 and backup/storage review).
 - [x] F0-004 Create GitHub repo and main branch (DONE).
-- [x] F0-005 Commit documentation baseline (DONE after initial docs commit).
-- [x] F0-006 Add CI lint and build workflow (DONE; run 52822576933 passed lint and build).
+- [x] F0-005 Commit documentation baseline (DONE).
+- [x] F0-006 Add CI lint and build workflow (DONE).
 
 ## S1 — Linux/KVM/Firecracker
 - [ ] S1-001 Install supported Linux host (BLOCKED by F0-003).
 - [ ] S1-002 Verify /dev/kvm access (BLOCKED by S1-001).
-- [ ] S1-003 Pin Firecracker and validate environment (BLOCKED by S1-002).
+- [ ] S1-003 Pin Firecracker and validate environment.
 - [ ] S1-004 Build/obtain minimal guest kernel and rootfs.
 - [ ] S1-005 Boot one microVM.
 - [ ] S1-006 Run through jailer with least privilege.
@@ -38,13 +38,18 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 - [ ] S3-007 Isolation/adversarial tests.
 
 ## Product tracks
-- [x] P1-001 Next.js application shell (DONE; responsive shell verified, npm lint and npm build pass).
-- [x] P1-001a Local project drafts (DONE; browser interaction verified create/reload, malformed storage message, and failed-save message; drafts are explicitly device-local and do not invoke AI).
-- [ ] P1-002 Identity and multi-tenancy (IN_PROGRESS; requirements: `docs/IDENTITY_TENANCY_REQUIREMENTS.md`).
-  - Acceptance: define the tenant boundary and server-side authorization requirements.
-  - Acceptance: document provider-independent session, credential, revocation and isolation requirements.
-  - Acceptance: record unresolved product/security decisions and isolation verification cases before provider-specific implementation.
-- [ ] P1-003 PostgreSQL schema/migrations.
+- [x] P1-001 Next.js application shell (lint/build pass).
+- [x] P1-001a Local project drafts (browser interaction verified).
+- [ ] P1-002 Identity and multi-tenancy (IN_PROGRESS; provider and lifecycle policy remain open).
+  - [x] Define organization tenant boundary and owner/admin/member roles.
+  - [x] Add provider-neutral identity adapter contract and fail-closed resolver.
+  - [x] Add initial permission matrix and unit tests.
+  - [x] Add PostgreSQL identity, organization, membership and tenant data schema.
+  - [x] Add RLS policies and tenant transaction helpers.
+  - [ ] Select and implement identity provider/session lifecycle.
+  - [ ] Verify migration and RLS with PostgreSQL runtime role.
+  - [ ] Add last-owner guard and organization lifecycle APIs.
+- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added, live database verification pending).
 - [ ] AI-001 Provider-neutral model gateway.
 - [ ] AI-002 Streaming chat/tool calling.
 - [ ] IDE-001 Editor and file explorer.
@@ -55,4 +60,4 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 - [ ] DEP-001 Deployment and rollback.
 
 ## Hardware note
-Lenovo 11VA004RUS, Intel i5-12500 (6C/12T), ~16 GB RAM, 512 GB NVMe. Firmware virtualization reported disabled. Target one small VM initially; benchmark before concurrency assumptions. Add owners, dependencies, acceptance criteria and verification notes as tasks become READY.
+Workstation inventory and virtualization prerequisites are documented in docs/handoff/CURRENT_STATE.md.

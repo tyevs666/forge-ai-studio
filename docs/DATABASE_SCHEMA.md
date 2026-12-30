@@ -1,12 +1,27 @@
-# Database Schema — Initial Logical Model
+# Database Schema — Initial Implemented Foundation
 
-PostgreSQL is the source of truth. Enforce organization/tenant scoping in server authorization and Row Level Security where applicable.
+PostgreSQL is the source of truth. The first versioned migration is `migrations/0001_identity_tenancy_projects.sql`. Apply it with `npm run db:migrate` after configuring `DATABASE_URL`.
 
-## Initial entities
-users; organizations; memberships; workspaces; projects; project_files; project_versions; conversations; messages; model_configs; agent_definitions; agent_runs; tool_definitions; agent_tool_permissions; workflows; workflow_runs; sandbox_hosts; sandboxes; sandbox_events; deployments; usage_events; subscriptions; audit_logs.
+## Tables
+- `users`: internal identity principals; email uniqueness is case-insensitive.
+- `identity_accounts`: provider + provider subject mapping to an internal user.
+- `organizations`: tenant records.
+- `organization_memberships`: owner/admin/member roles and invited/active/suspended states.
+- `projects`: tenant-owned project metadata.
+- `project_files`: tenant/project-scoped object keys, SHA-256 hashes and sizes; file bodies are not stored in PostgreSQL.
+- `audit_logs`: append-oriented organization audit events.
 
-## Important fields
-Use UUID primary keys, created/updated timestamps, explicit status enums, tenant/org foreign keys and indexed lookup keys. Project files store object keys, hashes and sizes rather than large file bodies. Sandbox rows track host, VM ID, resource profile, lease expiry and destruction time. Model configuration stores secret references, never plaintext credentials.
+## Tenant isolation
+RLS is enabled and forced on organizations, memberships, projects, project_files and audit_logs. Policies read transaction-local settings:
+- `app.current_user_id` allows the current user to discover only their own membership rows.
+- `app.current_organization_id` scopes tenant records and tenant writes.
 
-## Data and migrations
-Keep VM disks and large artifacts outside PostgreSQL. Use append-only audit/usage events where practical. Every schema change requires a versioned migration, recovery plan, updated docs and tenant-isolation tests. Define retention/deletion policy before production.
+Use `findActiveMembership` to resolve membership after authenticating the internal user, then use `withTenantTransaction` for tenant data access. Both user and organization IDs must be derived from trusted server-side state.
+
+The application database role must not be a superuser, table owner or have BYPASSRLS. Use a separate migration owner and a least-privileged runtime role. RLS is defense in depth and does not replace application authorization.
+
+## Migrations
+The migration runner serializes concurrent runs with a PostgreSQL advisory lock and records SHA-256 checksums. Applied migrations are immutable; create a new numbered migration for changes. Migrations are transactional.
+
+## Current limitations
+No PostgreSQL server is configured in the repository environment, so migration execution and live RLS behavior have not yet been verified. No identity provider is wired. Project repository functions are server-side foundations and are not exposed through public API routes until authentication and permission checks are complete.

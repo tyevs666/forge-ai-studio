@@ -1,6 +1,14 @@
 import { WorkspaceClient } from "./workspace-client";
+import { auth } from "../../auth";
+import { redirect } from "next/navigation";
+import { logoutAction } from "./logout/actions";
 
-export default function Home() {
+export const instant = false;
+
+export default async function Home() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+
   return (
     <div className="studio">
       <aside className="rail" aria-label="Primary">
@@ -10,34 +18,28 @@ export default function Home() {
         </a>
         <nav className="rail-nav">
           <a className="rail-link active" href="#workspace" aria-label="Workspace">
-            <span className="rail-icon">⌂</span>
-            <span>Workspace</span>
+            <span className="rail-icon">⌂</span><span>Workspace</span>
           </a>
           <a className="rail-link" href="#" aria-label="Projects">
-            <span className="rail-icon">◇</span>
-            <span>Projects</span>
+            <span className="rail-icon">◇</span><span>Projects</span>
           </a>
           <a className="rail-link" href="#" aria-label="Agents">
-            <span className="rail-icon">✦</span>
-            <span>Agents</span>
+            <span className="rail-icon">✦</span><span>Agents</span>
           </a>
           <a className="rail-link" href="#" aria-label="Deployments">
-            <span className="rail-icon">↗</span>
-            <span>Deploy</span>
+            <span className="rail-icon">↗</span><span>Deploy</span>
           </a>
         </nav>
         <div className="rail-footer">
-          <button className="avatar" type="button" aria-label="Open account menu">TS</button>
+          <form action={logoutAction}>
+            <button className="avatar" type="submit" aria-label="Sign out">{session.user?.name?.slice(0,2).toUpperCase() ?? "U"}</button>
+          </form>
         </div>
       </aside>
-
       <main className="main">
         <header className="topbar">
           <button className="project-switcher" type="button">
-            <span>
-              <span className="project-kicker">Project</span>
-              <strong>My workspace</strong>
-            </span>
+            <span><span className="project-kicker">Project</span><strong>My workspace</strong></span>
             <span aria-hidden="true">⌄</span>
           </button>
           <div className="topbar-actions">
@@ -45,7 +47,6 @@ export default function Home() {
             <button className="icon-button" type="button" aria-label="Notifications">○</button>
           </div>
         </header>
-
         <WorkspaceClient />
       </main>
     </div>
