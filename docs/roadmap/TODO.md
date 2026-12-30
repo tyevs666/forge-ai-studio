@@ -4,15 +4,16 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
 
 ## F0 — Discovery/repository
 - [x] F0-001 Collect workstation inventory (DONE; user supplied PowerShell output).
-- [ ] F0-002 Enable and verify UEFI Intel VT-x (BLOCKED; firmware reported disabled).
-- [ ] F0-003 Choose safe Linux host path (BLOCKED by F0-002 and backup/storage review).
+- [x] F0-002 Enable and verify virtualization (DONE 2026-12-30; Hyper-V/VBS active, HypervisorPresent=True; WSL2 Ubuntu exposes VMX and `/dev/kvm` with kvm/kvm_intel loaded and nested=Y; Win32_Processor fields masked by active hypervisor).
+- [ ] F0-003 Choose safe Linux host path (BLOCKED by backup/storage review and host-path decision; F0-002 complete; WSL2 nested KVM is available for validation only).
 - [x] F0-004 Create GitHub repo and main branch (DONE).
 - [x] F0-005 Commit documentation baseline (DONE).
-- [x] F0-006 Add CI lint and build workflow (DONE).
+- [x] F0-006 Add CI lint and build workflow (DONE; workflow now also runs typecheck and tests; first run of updated workflow pending the next push).
+- [ ] F0-007 Verify `/dev/kvm` read/write in WSL2 Ubuntu (READY; device exists and modules load, but WSL user `tyler` is not in the `kvm` group so access is denied; Firecracker not installed).
 
 ## S1 — Linux/KVM/Firecracker
-- [ ] S1-001 Install supported Linux host (BLOCKED by F0-003).
-- [ ] S1-002 Verify /dev/kvm access (BLOCKED by S1-001).
+- [ ] S1-001 Install supported Linux host (BLOCKED by F0-003; WSL2 nested validation available separately).
+- [ ] S1-002 Verify /dev/kvm access (BLOCKED by S1-001 for standalone host; WSL2 device exists but user lacks `kvm` group membership — see F0-007).
 - [ ] S1-003 Pin Firecracker and validate environment.
 - [ ] S1-004 Build/obtain minimal guest kernel and rootfs.
 - [ ] S1-005 Boot one microVM.
@@ -38,8 +39,9 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
 - [ ] S3-007 Isolation/adversarial tests.
 
 ## Product tracks
-- [x] P1-001 Next.js application shell (lint/build pass).
+- [x] P1-001 Next.js application shell (lint/typecheck/test/build pass).
 - [x] P1-001a Local project drafts (browser interaction verified).
+- [x] P1-001b Harden local project draft flow (DONE; delete/clear-all, 50-draft and 8,000-character caps, quota-specific errors, storage re-read before write, UUID fallback, disabled placeholders; 11 Vitest component tests pass).
 - [ ] P1-002 Identity and multi-tenancy (IN_PROGRESS; provider and lifecycle policy remain open).
   - [x] Define organization tenant boundary and owner/admin/member roles.
   - [x] Add provider-neutral identity adapter contract and fail-closed resolver.
@@ -49,7 +51,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
   - [ ] Select and implement identity provider/session lifecycle.
   - [ ] Verify migration and RLS with PostgreSQL runtime role.
   - [ ] Add last-owner guard and organization lifecycle APIs.
-- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added, live database verification pending).
+- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001/0002 applied, migration runner idempotent, forge_app non-superuser/no BYPASSRLS and default RLS visibility verified; database-backed RLS negative tests still pending).
 - [ ] AI-001 Provider-neutral model gateway.
 - [ ] AI-002 Streaming chat/tool calling.
 - [ ] IDE-001 Editor and file explorer.
@@ -60,4 +62,4 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
 - [ ] DEP-001 Deployment and rollback.
 
 ## Hardware note
-Workstation inventory and virtualization prerequisites are documented in docs/handoff/CURRENT_STATE.md.
+Lenovo 12LN000BUS, Intel 13th Gen Core i5-13420H (8C/12T), ~16 GB RAM, Samsung 512 GB SSD, Windows 11 Pro build 26300. Virtualization active via Hyper-V/VBS; WSL2 Ubuntu exposes VMX and `/dev/kvm` (nested=Y) but current user lacks `kvm` group access; Firecracker not installed. Host free RAM was ~2.1 GiB while Docker Desktop was running. Start with one small VM and benchmark after KVM access is proven. Full details in docs/handoff/CURRENT_STATE.md and docs/sandbox/HOST_SETUP.md.

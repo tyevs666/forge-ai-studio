@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test tests/*.test.ts && vitest run",
     "db:migrate": "tsx scripts/db/migrate.ts"
   },
   "dependencies": {
@@ -23,14 +23,20 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "^22.20.8",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "9.39.5",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "10.17.0",
     "eslint-config-next": "16.5.3",
+    "jsdom": "31.3.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "5.1.2"
   }
 }

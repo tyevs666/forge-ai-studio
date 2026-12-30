@@ -1,20 +1,23 @@
 # Next Steps
 
 ## Platform foundation
-1. Select and approve an identity provider plus sign-in, MFA, session, recovery and revocation policy.
-2. Implement the provider adapter and secure session lifecycle; keep the internal user ID stable across provider changes.
-3. Provision PostgreSQL with separate migration-owner and least-privileged runtime roles.
-4. Run `npm run db:migrate`; verify schema and migration checksum behavior.
-5. Add database-backed tests for RLS using the actual runtime role, including cross-tenant negative cases.
-6. Add last-active-owner protection and transactional ownership transfer.
-7. Implement organization creation/invitation flows and authenticated project API routes.
-8. Replace browser-only project drafts with organization-scoped server persistence after auth is live.
+1. Resolve remaining identity provider, MFA, recovery, session and organization lifecycle policy decisions.
+2. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add an automated integration test.
+3. Add database-backed tests for RLS using the `forge_app` runtime role, including cross-tenant negative cases.
+4. Add last-active-owner protection and transactional ownership transfer.
+5. Implement organization creation/invitation flows and authenticated project API routes.
+6. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
+7. Push the current local changes and confirm CI passes lint, typecheck, test and build.
+
+## Local database operations
+- Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`.
+- Local Windows PostgreSQL 19 (port 5433) and pgAdmin 4 are installed separately; pgAdmin connects to the Docker database using host `127.0.0.1`, port `55432`, database `forge_ai_studio`, and the `forge_app` or `forge_migrator` credentials from `.env`.
 
 ## Sandbox prerequisites
-1. Enable and verify Intel VT-x in UEFI/BIOS.
-2. Confirm backups/recovery media and review disk layout before OS or partition changes.
-3. Choose Linux host path; prefer separate physical drive or dedicated Linux host.
-4. Verify `/dev/kvm` access, pin Firecracker and boot one minimal guest through jailer.
-5. Then begin Rust host-manager implementation.
+1. In WSL2 Ubuntu, add user `tyler` to the `kvm` group (`sudo usermod -aG kvm tyler`), restart WSL (`wsl --shutdown`), and verify `[ -r /dev/kvm ] && [ -w /dev/kvm ]`.
+2. Close Docker Desktop and other memory consumers before VM tests; consider a `.wslconfig` memory cap suited to the 16 GB host.
+3. Confirm backups/recovery media and review disk layout before OS or partition changes.
+4. Choose the standalone Linux host path; prefer a separate physical drive or dedicated Linux host. WSL2 nested KVM is available for initial Firecracker validation but is not the production-like host.
+5. Pin Firecracker, validate it, boot one minimal guest, and record RAM/CPU usage; then begin the Rust host-manager implementation.
 
 Do not start public multi-tenant sandbox execution before security and isolation tests pass.

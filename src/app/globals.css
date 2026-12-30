@@ -87,13 +87,22 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
+  width: 100%;
   min-height: 44px;
   padding: 0 12px;
+  border: 0;
   border-radius: 9px;
+  background: none;
   color: #686862;
   font-size: 14px;
   font-weight: 650;
+  text-align: left;
   text-decoration: none;
+  cursor: default;
+}
+
+.rail-link[href] {
+  cursor: pointer;
 }
 
 .rail-link.active {
@@ -121,6 +130,13 @@ a {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+.project-switcher:disabled,
+.icon-button:disabled,
+.avatar:disabled,
+.rail-link:disabled {
+  cursor: default;
 }
 
 .avatar {
@@ -324,6 +340,12 @@ a {
   font-weight: 700;
 }
 
+.section-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .workspace-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -362,6 +384,23 @@ a {
   margin-top: 5px;
   color: var(--muted);
   font-size: 11px;
+}
+
+.card-remove {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.card-remove:hover,
+.card-remove:focus-visible {
+  background: #f0f0eb;
+  color: var(--foreground);
 }
 
 .card-icon {

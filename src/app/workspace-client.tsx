@@ -3,6 +3,8 @@
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 const STORAGE_KEY = "forge-ai-studio.project-drafts.v1";
+export const MAX_DRAFTS = 50;
+export const MAX_PROMPT_LENGTH = 8000;
 const EMPTY_DRAFTS: ProjectDraft[] = [];
 
 type ProjectDraft = {
@@ -67,19 +69,63 @@ function notifySubscribers() {
   for (const subscriber of subscribers) subscriber();
 }
 
+function handleStorage(event: StorageEvent) {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  currentSnapshot = null;
+  notifySubscribers();
+}
+
 function subscribeToDrafts(subscriber: () => void) {
   subscribers.add(subscriber);
-  function handleStorage(event: StorageEvent) {
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
-    currentSnapshot = null;
-    notifySubscribers();
+  if (subscribers.size === 1) {
+    window.addEventListener("storage", handleStorage);
   }
-  window.addEventListener("storage", handleStorage);
 
   return () => {
     subscribers.delete(subscriber);
-    window.removeEventListener("storage", handleStorage);
+    if (subscribers.size === 0) {
+      window.removeEventListener("storage", handleStorage);
+    }
   };
+}
+
+function readCurrentDrafts(fallback: ProjectDraft[]): ProjectDraft[] {
+  try {
+    const storedDrafts = window.localStorage.getItem(STORAGE_KEY);
+    if (storedDrafts === null) return [];
+    const parsed: unknown = JSON.parse(storedDrafts);
+    return isProjectDraftList(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function storageFailureMessage(error: unknown): string {
+  const name = error instanceof Error ? error.name : "";
+  if (name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED") {
+    return "Changes not saved: this browser's storage is full. Remove a draft and try again.";
+  }
+  return "Changes not saved. Check browser storage permissions and try again.";
+}
+
+function saveDrafts(nextDrafts: ProjectDraft[]): string | null {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextDrafts));
+  } catch (error) {
+    console.error("Could not save project drafts in this browser.", error);
+    return storageFailureMessage(error);
+  }
+
+  currentSnapshot = { drafts: nextDrafts, error: "" };
+  notifySubscribers();
+  return null;
+}
+
+function createDraftId() {
+  if (typeof window.crypto?.randomUUID === "function") {
+    return window.crypto.randomUUID();
+  }
+  return `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function titleFromPrompt(prompt: string) {
@@ -104,27 +150,56 @@ export function WorkspaceClient() {
       setMessage("Describe what you want to build first.");
       return;
     }
+    if (description.length > MAX_PROMPT_LENGTH) {
+      setMessage(`Draft must be ${MAX_PROMPT_LENGTH.toLocaleString()} characters or fewer.`);
+      return;
+    }
+
+    const currentDrafts = readCurrentDrafts(drafts);
+    if (currentDrafts.length >= MAX_DRAFTS) {
+      setMessage(`You can keep up to ${MAX_DRAFTS} drafts on this device. Remove a draft first.`);
+      return;
+    }
 
     const draft: ProjectDraft = {
-      id: window.crypto.randomUUID(),
+      id: createDraftId(),
       title: titleFromPrompt(description),
       prompt: description,
       createdAt: new Date().toISOString(),
     };
-    const updatedDrafts = [draft, ...drafts];
-
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedDrafts));
-    } catch (error) {
-      console.error("Could not save the project draft in this browser.", error);
-      setMessage("Draft not saved. Check browser storage permissions and try again.");
+    const errorMessage = saveDrafts([draft, ...currentDrafts]);
+    if (errorMessage) {
+      setMessage(errorMessage);
       return;
     }
 
-    currentSnapshot = { drafts: updatedDrafts, error: "" };
-    notifySubscribers();
     setPrompt("");
     setMessage("Draft saved on this device. AI generation is not connected yet.");
+  }
+
+  function removeDraft(id: string) {
+    const currentDrafts = readCurrentDrafts(drafts);
+    const updatedDrafts = currentDrafts.filter((draft) => draft.id !== id);
+    if (updatedDrafts.length === currentDrafts.length) return;
+
+    const errorMessage = saveDrafts(updatedDrafts);
+    if (errorMessage) {
+      setMessage(errorMessage);
+      return;
+    }
+    setMessage("Draft removed from this device.");
+  }
+
+  function clearDrafts() {
+    const currentDrafts = readCurrentDrafts(drafts);
+    if (currentDrafts.length === 0) return;
+
+    const errorMessage = saveDrafts([]);
+    if (errorMessage) {
+      setMessage(errorMessage);
+      return;
+    }
+    setMessage("All drafts removed from this device.");
   }
 
   return (
@@ -144,6 +219,7 @@ export function WorkspaceClient() {
         <textarea
           id="project-prompt"
           value={prompt}
+          maxLength={MAX_PROMPT_LENGTH}
           onChange={(event) => setPrompt(event.target.value)}
           placeholder="Build a customer support dashboard with a live inbox..."
           rows={4}
@@ -163,7 +239,14 @@ export function WorkspaceClient() {
 
       <div className="section-heading">
         <h2>Recent workspaces</h2>
-        <span className="draft-count">{drafts.length}</span>
+        <div className="section-heading-actions">
+          <span className="draft-count">{drafts.length}</span>
+          {drafts.length > 0 && (
+            <button type="button" onClick={clearDrafts}>
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
       {drafts.length > 0 ? (
         <div className="workspace-grid">
@@ -176,6 +259,14 @@ export function WorkspaceClient() {
                 <h3>{draft.title}</h3>
                 <p>Draft · {new Date(draft.createdAt).toLocaleDateString()}</p>
               </div>
+              <button
+                className="card-remove"
+                type="button"
+                onClick={() => removeDraft(draft.id)}
+                aria-label={`Remove draft: ${draft.title}`}
+              >
+                ×
+              </button>
             </article>
           ))}
         </div>

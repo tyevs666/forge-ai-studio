@@ -1,6 +1,6 @@
 # Database Schema — Initial Implemented Foundation
 
-PostgreSQL is the source of truth. The first versioned migration is `migrations/0001_identity_tenancy_projects.sql`. Apply it with `npm run db:migrate` after configuring `DATABASE_URL`.
+PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0001_identity_tenancy_projects.sql` and `0002_local_auth_sessions.sql`). Apply them with `npm run db:migrate` after configuring `MIGRATION_DATABASE_URL` (and `DATABASE_URL` for the runtime pool).
 
 ## Tables
 - `users`: internal identity principals; email uniqueness is case-insensitive.
@@ -23,5 +23,11 @@ The application database role must not be a superuser, table owner or have BYPAS
 ## Migrations
 The migration runner serializes concurrent runs with a PostgreSQL advisory lock and records SHA-256 checksums. Applied migrations are immutable; create a new numbered migration for changes. Migrations are transactional.
 
+## Local verification (2026-12-30)
+- Docker Compose runs `postgres:17-alpine` as `forge-ai-studio-postgres` on `127.0.0.1:55432` with migration owner `forge_migrator` and runtime role `forge_app` created by `docker/postgres/init/01-create-runtime-role.sh`.
+- Both migrations are applied; rerunning `npm run db:migrate` reports `SKIP` for each with checksum verification.
+- `forge_app` connects over TCP and is not a superuser and has no `BYPASSRLS`; querying `organizations` without tenant context returns 0 rows.
+- Local Windows PostgreSQL 19 (port `5433`) and pgAdmin 4 are installed separately; the repository database remains the Docker instance on `55432`.
+
 ## Current limitations
-No PostgreSQL server is configured in the repository environment, so migration execution and live RLS behavior have not yet been verified. No identity provider is wired. Project repository functions are server-side foundations and are not exposed through public API routes until authentication and permission checks are complete.
+Database-backed RLS integration tests (including cross-tenant negative cases) and an automated end-to-end auth flow against the live database have not been added yet. Project repository functions are server-side foundations and are not exposed through public API routes until authentication and route-level permission checks are complete.

@@ -7,7 +7,7 @@ An all-in-one AI development platform for professional developers and nontechnic
 - Self-hosted PostgreSQL with versioned migrations and row-level security.
 - Auth.js credentials authentication with bcrypt password hashing and revocable sessions.
 - Internal user IDs remain canonical; organization membership and tenant authorization are enforced server-side.
-- Rust host manager and Firecracker microVMs on Linux/KVM are planned; Windows remains the operator workstation.
+- Rust host manager and Firecracker microVMs on Linux/KVM are planned; Windows remains the operator workstation. Hyper-V/VBS and WSL2 nested KVM are available for early validation, but a standalone Linux host path is still required for production-like work.
 
 ## Getting started
 1. Install Node.js and Docker Desktop with Compose support.
@@ -19,7 +19,13 @@ An all-in-one AI development platform for professional developers and nontechnic
 7. Start Forge with `npm run dev`.
 8. Create an account at `/register`, then sign in at `/login`.
 
-The compose configuration binds PostgreSQL to localhost on host port **55432** (container port 5432). The non-default host port avoids a Windows port reservation conflict on 5432. It creates a dedicated non-superuser runtime role. Migrations use a separate owner connection. Never use the migration credentials for application traffic.
+The compose configuration binds PostgreSQL to localhost on host port **55432** (container port 5432). The non-default host port avoids conflicts with the local Windows PostgreSQL services. It creates a dedicated non-superuser runtime role. Migrations use a separate owner connection. Never use the migration credentials for application traffic.
+
+## Local database and pgAdmin 4
+- Docker Compose starts `forge-ai-studio-postgres` (`postgres:17-alpine`) with a named volume and healthcheck. Both migrations are applied locally; `forge_app` is non-superuser without `BYPASSRLS`, and `forge_migrator` owns the schema.
+- Local Windows PostgreSQL 19 is installed separately and listens on port **5433** (the older local PostgreSQL 17 service listens on **5432**). The repository uses the Docker instance on **55432** by default so the local services do not collide.
+- To inspect the Docker database in pgAdmin 4, add a server with host `127.0.0.1`, port `55432`, maintenance database `forge_ai_studio`, and username `forge_app` for application-style access or `forge_migrator` for migrations. Use the matching password from `.env` (`FORGE_APP_PASSWORD` or `POSTGRES_PASSWORD`); loopback SSL is not required. Do not commit `.env`.
+- Useful checks: `docker compose ps`, `docker compose logs postgres`, and `npm run db:migrate`.
 
 ## Validation
 - `npm run lint`
@@ -28,4 +34,4 @@ The compose configuration binds PostgreSQL to localhost on host port **55432** (
 - `npm run build`
 
 ## Documentation
-See `docs/PROJECT_OVERVIEW.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/IDENTITY_TENANCY_REQUIREMENTS.md`, `docs/DATABASE_SCHEMA.md`, `docs/roadmap/` and `docs/handoff/`.
+See `docs/PROJECT_OVERVIEW.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/IDENTITY_TENANCY_REQUIREMENTS.md`, `docs/DATABASE_SCHEMA.md`, `docs/roadmap/`, `docs/handoff/` and `docs/sandbox/HOST_SETUP.md`.
