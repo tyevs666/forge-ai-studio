@@ -7,6 +7,6 @@
 - Ubuntu/Firecracker/kernel compatibility must be pinned and verified.
 - Network addressing/router capabilities are unknown.
 - Backup target and retention policy are undecided.
-- Control-plane/host-manager authentication needs an implementation ADR.
+- Identity requirements are in progress; provider choice, detailed permission matrix, membership lifecycle, recovery/retention policy and control-plane/host-manager authentication remain undecided (`docs/IDENTITY_TENANCY_REQUIREMENTS.md`).
 - Guest image build pipeline is not implemented.
 - This is a documentation-only baseline; no app source, infrastructure or automated tests are present.

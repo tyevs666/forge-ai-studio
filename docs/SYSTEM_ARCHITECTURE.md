@@ -9,6 +9,8 @@
 ## Domains
 Identity/tenancy; organizations; workspaces/projects; source control; AI gateway; agents/tools; sandbox control; workflows; deployment; usage/billing/audit.
 
+Identity and tenant authorization requirements are defined in [`IDENTITY_TENANCY_REQUIREMENTS.md`](IDENTITY_TENANCY_REQUIREMENTS.md). Organizations are the tenant boundary; authentication provider selection remains open.
+
 ## Sandbox request path
 Control plane authenticates and authorizes request, scheduler selects host, Rust manager provisions isolated storage/network/jail and launches Firecracker through jailer. Guest agent reports readiness. Terminal and preview traffic pass through brokers; Firecracker API sockets remain private.
 

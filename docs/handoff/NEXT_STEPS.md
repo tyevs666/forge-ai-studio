@@ -11,8 +11,8 @@
 
 Do not start public multi-tenant sandbox execution before security and isolation tests pass.
 
-## Next three tracked tasks
-- P1-002: Define identity and tenant-isolation requirements before selecting an auth provider.
+## Next tracked product tasks
+- P1-002: Resolve the remaining open decisions in `docs/IDENTITY_TENANCY_REQUIREMENTS.md`; then review and accept the requirements before choosing an auth provider.
 - P1-003: Add PostgreSQL migrations and tenant-scoped project persistence.
 - AI-001: Define the provider-neutral model gateway after server-side project foundations.
 
