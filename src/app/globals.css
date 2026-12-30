@@ -269,16 +269,26 @@ a {
   justify-content: space-between;
 }
 
-.prompt-tools {
-  display: flex;
-  gap: 6px;
+.prompt-hint {
+  color: var(--muted);
+  font-size: 12px;
 }
 
-.prompt-tools button {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+.workspace-message {
+  min-height: 18px;
+  margin: -52px 0 38px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.draft-count {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 12px;
+  background: #ecece7;
   color: #686862;
   font-size: 12px;
   font-weight: 700;
@@ -332,24 +342,26 @@ a {
   background: var(--panel);
 }
 
+.workspace-card-copy {
+  min-width: 0;
+}
+
 .workspace-card h3,
 .workspace-card p {
   margin: 0;
 }
 
 .workspace-card h3 {
+  overflow: hidden;
   font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .workspace-card p {
   margin-top: 5px;
   color: var(--muted);
   font-size: 11px;
-}
-
-.workspace-card button {
-  color: #999990;
-  font-size: 12px;
 }
 
 .card-icon {
@@ -374,6 +386,39 @@ a {
 
 .card-icon.violet {
   background: #8976a8;
+}
+
+.empty-workspaces {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #d8d8d1;
+  border-radius: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-workspaces p,
+.empty-workspaces span {
+  margin: 0;
+}
+
+.empty-workspaces p {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.empty-workspaces > span:last-child {
+  font-size: 12px;
+}
+
+.empty-icon {
+  color: var(--accent);
+  font-size: 20px;
 }
 
 .sr-only {
@@ -478,5 +523,10 @@ a {
 
   .prompt-card {
     margin: 32px auto 48px;
+  }
+
+  .workspace-message {
+    margin-top: -36px;
+    margin-bottom: 30px;
   }
 }

@@ -6,6 +6,8 @@ All entries distinguish documented intent from implemented functionality.
 - Scaffolded the Next.js/React/TypeScript application foundation.
 - Added a responsive Forge AI Studio workspace shell.
 - Verified P1-001 with passing lint and production build checks.
+- Added a local project-draft flow with explicit device-only persistence and failure feedback.
+- Verified draft creation/reload and malformed-storage/save-failure behavior in the browser; no AI generation or server sync is claimed.
 - Added a GitHub Actions workflow for lint and build on pushes and pull requests.
 - Verified F0-006 through successful GitHub Actions run 52822576933.
 

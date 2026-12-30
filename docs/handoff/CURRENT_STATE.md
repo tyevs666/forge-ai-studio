@@ -1,7 +1,7 @@
 # Current State
 
 Last updated: 2026-12-30
-Stage: Application foundation implementation.
+Stage: Application prototype with device-local project drafts.
 Repository: https://github.com/tyevs777/forge-ai-studio (main)
 
 ## Confirmed requirements
@@ -16,7 +16,7 @@ Hardware is appropriate for development and cautious experimentation, but memory
 Next.js/React/TypeScript modular monolith; PostgreSQL; optional Supabase services; Rust host manager/guest agent; Firecracker jailer; namespaces, TAP and nftables. Durable project source stays outside disposable VM disks.
 
 ## Verified
-GitHub repository and documentation files exist. P1-001 is complete: the Next.js application shell renders responsively, and `npm run lint` plus `npm run build` pass locally and in GitHub Actions run 52822576933. F0-006 is complete. No Linux host setup, KVM validation, Firecracker VM boot, host manager API or tests have been verified.
+GitHub repository and documentation files exist. P1-001 and P1-001a are complete. The Next.js shell supports project-draft creation saved to browser local storage; create/reload, malformed saved data, and failed storage writes were exercised in the browser. Drafts are not account-synced and do not trigger AI generation. `npm run lint` and `npm run build` pass locally, and GitHub Actions run 52822711577 passed. F0-006 is complete. No Linux host setup, KVM validation, Firecracker VM boot, host manager API, authentication, PostgreSQL integration, or AI generation have been implemented or verified.
 
 ## Blockers
 Enable/verify Intel VT-x; select safe Linux host path after backup/storage review; prove /dev/kvm; implement and test platform components.

@@ -12,6 +12,8 @@
 Do not start public multi-tenant sandbox execution before security and isolation tests pass.
 
 ## Next three tracked tasks
-- F0-002: Enable and verify UEFI Intel VT-x.
-- F0-003: Select Linux host path after backup/storage review.
-- S1-001: Install Linux host (blocked until F0-003).
+- P1-002: Define identity and tenant-isolation requirements before selecting an auth provider.
+- P1-003: Add PostgreSQL migrations and tenant-scoped project persistence.
+- AI-001: Define the provider-neutral model gateway after server-side project foundations.
+
+Hardware remains a separate user prerequisite: enable/verify Intel VT-x, then choose the Linux host path after backup and storage review. Do not install Linux until those checks are complete.

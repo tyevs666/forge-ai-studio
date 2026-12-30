@@ -1,3 +1,5 @@
+import { WorkspaceClient } from "./workspace-client";
+
 export default function Home() {
   return (
     <div className="studio">
@@ -7,7 +9,7 @@ export default function Home() {
           <span className="brand-name">Forge</span>
         </a>
         <nav className="rail-nav">
-          <a className="rail-link active" href="#" aria-label="Workspace">
+          <a className="rail-link active" href="#workspace" aria-label="Workspace">
             <span className="rail-icon">⌂</span>
             <span>Workspace</span>
           </a>
@@ -44,62 +46,7 @@ export default function Home() {
           </div>
         </header>
 
-        <section className="workspace">
-          <div className="welcome">
-            <p className="eyebrow">FORGE AI STUDIO</p>
-            <h1>What do you want to build?</h1>
-            <p className="subtitle">Describe an idea, inspect the plan, and turn it into working software.</p>
-          </div>
-
-          <form className="prompt-card" action="#" aria-label="Create project prompt">
-            <label className="sr-only" htmlFor="project-prompt">Project prompt</label>
-            <textarea
-              id="project-prompt"
-              placeholder="Build a customer support dashboard with a live inbox..."
-              rows={4}
-            />
-            <div className="prompt-actions">
-              <div className="prompt-tools">
-                <button type="button" aria-label="Attach files">＋</button>
-                <button type="button" aria-label="Add context">Context</button>
-              </div>
-              <button className="send-button" type="submit" aria-label="Submit prompt">
-                ↑
-              </button>
-            </div>
-          </form>
-
-          <div className="section-heading">
-            <h2>Recent workspaces</h2>
-            <button type="button">View all</button>
-          </div>
-          <div className="workspace-grid">
-            <article className="workspace-card">
-              <div className="card-icon coral">A</div>
-              <div>
-                <h3>Analytics dashboard</h3>
-                <p>Updated 2 hours ago</p>
-              </div>
-              <button type="button" aria-label="Analytics dashboard options">•••</button>
-            </article>
-            <article className="workspace-card">
-              <div className="card-icon blue">S</div>
-              <div>
-                <h3>Support portal</h3>
-                <p>Updated yesterday</p>
-              </div>
-              <button type="button" aria-label="Support portal options">•••</button>
-            </article>
-            <article className="workspace-card">
-              <div className="card-icon violet">W</div>
-              <div>
-                <h3>Workflow builder</h3>
-                <p>Updated 3 days ago</p>
-              </div>
-              <button type="button" aria-label="Workflow builder options">•••</button>
-            </article>
-          </div>
-        </section>
+        <WorkspaceClient />
       </main>
     </div>
   );

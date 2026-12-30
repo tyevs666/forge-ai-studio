@@ -39,6 +39,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 
 ## Product tracks
 - [x] P1-001 Next.js application shell (DONE; responsive shell verified, npm lint and npm build pass).
+- [x] P1-001a Local project drafts (DONE; browser interaction verified create/reload, malformed storage message, and failed-save message; drafts are explicitly device-local and do not invoke AI).
 - [ ] P1-002 Identity and multi-tenancy.
 - [ ] P1-003 PostgreSQL schema/migrations.
 - [ ] AI-001 Provider-neutral model gateway.
