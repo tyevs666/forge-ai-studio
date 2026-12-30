@@ -7,6 +7,7 @@
 - Added 11 Vitest component tests alongside the 8 existing node tests; CI now runs lint, typecheck, test and build.
 - Recorded measured hardware (Lenovo 12LN000BUS, i5-13420H, 16 GB RAM, 512 GB Samsung SSD, Windows 11 Pro) and VM capability: Hyper-V/VBS active, WSL2 Ubuntu exposes VMX and `/dev/kvm` with nested KVM enabled, but current WSL user lacks `kvm` group access.
 - Removed the committed `docs/forge-ai-studio-docs-v1.2.zip` archive and aligned handoff docs.
+- Fixed fresh-clone typecheck by typing `RootLayout` children with `ReactNode` instead of Next-generated `LayoutProps`; updated the universal AI handoff prompt with the current local database/hardware state and next priorities.
 
 ## 2026-12-30 — Platform foundation milestone
 - Added PostgreSQL pool and transaction-local tenant context.

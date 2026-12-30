@@ -7,7 +7,7 @@
 4. Add last-active-owner protection and transactional ownership transfer.
 5. Implement organization creation/invitation flows and authenticated project API routes.
 6. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
-7. Push the current local changes and confirm CI passes lint, typecheck, test and build.
+7. Monitor CI on `main` for lint, typecheck, test and build after the handoff commit.
 
 ## Local database operations
 - Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`.

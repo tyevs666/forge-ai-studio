@@ -2,8 +2,28 @@
 
 Continue Forge AI Studio using this repository as the source of truth; prior AI chat history is not required.
 
-Read README.md, AGENTS.md, docs/handoff/CURRENT_STATE.md, NEXT_STEPS.md, PROJECT_OVERVIEW.md, SYSTEM_ARCHITECTURE.md, roadmap/ROADMAP.md, roadmap/TODO.md, relevant sandbox docs and ADRs. Inspect source tree, Git status, migrations, tests and infrastructure; report discrepancies before changes.
+Read `README.md`, `AGENTS.md`, `docs/handoff/CURRENT_STATE.md`, `docs/handoff/NEXT_STEPS.md`, `docs/handoff/KNOWN_ISSUES.md`, `docs/PROJECT_OVERVIEW.md`, `docs/SYSTEM_ARCHITECTURE.md`, `docs/roadmap/ROADMAP.md`, `docs/roadmap/TODO.md`, `docs/sandbox/HOST_SETUP.md`, the relevant sandbox docs and ADRs. Inspect source tree, Git status/log, migrations, tests, `.env.example`, `docker-compose.yml` and local infrastructure; report discrepancies before changing code. Never print or commit values from `.env`.
 
-Non-negotiables: all-in-one studio for developers and nontechnical creators; Windows workstation and Linux/KVM Firecracker host; one self-operated host initially; Firecracker jailer and layered isolation; Rust host manager/guest agent; TypeScript product; never execute untrusted code in web/API process; no mandatory metered sandbox dependency without ADR; preserve user-owned portable code.
+## Non-negotiables
+All-in-one studio for developers and nontechnical creators; Windows workstation and Linux/KVM Firecracker host; one self-operated host initially; Firecracker jailer and layered isolation; Rust host manager/guest agent; TypeScript product; never execute untrusted code in the web/API process; no mandatory metered sandbox dependency without an ADR; preserve user-owned portable code; treat prompts, generated code, dependencies and guest output as untrusted.
 
-For each task define acceptance criteria, implement, test, document, update TODO, CHANGELOG, CURRENT_STATE and NEXT_STEPS. Never mark DONE without evidence. At session end list work, exact commands/tests, failures, changed files, blockers and next three tasks. Never invent completion.
+## Current snapshot (2026-12-30)
+- Next.js 16.5.3 / React 19 / TypeScript app with hardened device-local project drafts, Auth.js credentials foundation, versioned PostgreSQL schema (`0001`, `0002`), RLS policies, tenant transaction helper and project repository functions.
+- Local Docker PostgreSQL: `docker compose up -d` -> `forge-ai-studio-postgres` (`postgres:17-alpine`) on `127.0.0.1:55432`, `forge_migrator` owner and least-privileged `forge_app` runtime role. Migrations applied and verified locally; `npm run db:migrate` skips both with checksums.
+- Windows host also has PostgreSQL 19 on port `5433` (PostgreSQL 17 on `5432`) and pgAdmin 4 installed separately. Do not confuse those with the repository Docker DB on `55432`; pgAdmin connection instructions are in `README.md`.
+- Workstation: Lenovo 12LN000BUS, Intel i5-13420H (8C/12T), 16 GB RAM, Samsung 512 GB SSD, Windows 11 Pro build 26300. Hyper-V/VBS active; WSL2 Ubuntu exposes VMX and `/dev/kvm` with nested KVM, but user `tyler` is not in the `kvm` group, so read/write is denied and Firecracker is not installed. WSL2 is validation-only; standalone Linux host path is undecided.
+- Verification commands currently passing locally: `npm run lint`, `npm run typecheck`, `npm test` (8 node + 11 Vitest tests), `npm run build`, `npm run db:migrate`, and `docker compose ps`.
+- Windows PowerShell note: if `npm.ps1` is blocked by execution policy, run via `npm.cmd` or `cmd /c "npm ..."`.
+
+## Handoff constraints and cautions
+- Keep tenant isolation server-side and deny by default; use `withTenantTransaction`/`forge_app` for tenant data, never migration credentials for runtime traffic.
+- Do not commit `.env`, secrets, local build artifacts or `.next`.
+- Update `README.md`, `docs/roadmap/TODO.md`, `CHANGELOG.md`, `CURRENT_STATE.md`, `NEXT_STEPS.md` and `KNOWN_ISSUES.md` with every meaningful change; mark DONE only with evidence.
+- Run fresh typecheck/CI-safe checks (do not rely on generated `.next/types`; `layout.tsx` uses explicit `ReactNode`).
+
+## Immediate next priorities
+1. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add automated coverage.
+2. Add database-backed RLS integration tests using `forge_app` (including cross-tenant negative cases), then organization creation/invitation/membership APIs, last-owner protection and ownership transfer.
+3. In WSL2 Ubuntu add user `tyler` to the `kvm` group, restart WSL and verify `/dev/kvm` read/write; benchmark/free RAM, plan the standalone Linux/KVM host path, then validate a pinned Firecracker guest.
+
+For each task define acceptance criteria, implement the smallest coherent change, test, document, update TODO/CHANGELOG/CURRENT_STATE/NEXT_STEPS. At session end list work, exact commands/tests and outcomes, failures, changed files, blockers and next three tasks. Never invent completion or claim an unrun check passed.
