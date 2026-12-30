@@ -6,7 +6,7 @@ All entries distinguish documented intent from implemented functionality.
 - Added provider-neutral requirements for organization tenancy, server-side authorization, session/credential safety and tenant-isolation verification.
 - Recorded the initial product decision to support organization workspaces only; personal workspaces are out of scope.
 - Recorded owner/admin/member roles, with ownership transfer and organization deletion restricted to owners.
-- Tracked P1-002 as in progress; provider selection and unresolved product/security policies are explicitly not claimed complete.
+- Merged the requirements draft in PR #2; P1-002 remains in progress because provider selection and other product/security policies are unresolved.
 
 ## 2026-12-30 — Application shell implementation
 - Scaffolded the Next.js/React/TypeScript application foundation.

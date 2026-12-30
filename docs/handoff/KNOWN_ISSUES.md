@@ -9,4 +9,4 @@
 - Backup target and retention policy are undecided.
 - Identity requirements are in progress; provider choice, detailed permission matrix, membership lifecycle, recovery/retention policy and control-plane/host-manager authentication remain undecided (`docs/IDENTITY_TENANCY_REQUIREMENTS.md`).
 - Guest image build pipeline is not implemented.
-- This is a documentation-only baseline; no app source, infrastructure or automated tests are present.
+- The app is a UI prototype only: no server-side identity, database integration, AI generation, sandbox infrastructure or automated test suite is implemented.
