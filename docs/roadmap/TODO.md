@@ -8,7 +8,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 - [ ] F0-003 Choose safe Linux host path (BLOCKED by F0-002 and backup/storage review).
 - [x] F0-004 Create GitHub repo and main branch (DONE).
 - [x] F0-005 Commit documentation baseline (DONE after initial docs commit).
-- [ ] F0-006 Add CI formatting and Markdown validation (BACKLOG).
+- [ ] F0-006 Add CI formatting and Markdown validation (IN_PROGRESS; GitHub Actions lint/build workflow added, remote run pending).
 
 ## S1 — Linux/KVM/Firecracker
 - [ ] S1-001 Install supported Linux host (BLOCKED by F0-003).
@@ -38,7 +38,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Update only with e
 - [ ] S3-007 Isolation/adversarial tests.
 
 ## Product tracks
-- [ ] P1-001 Next.js application shell.
+- [x] P1-001 Next.js application shell (DONE; responsive shell verified, npm lint and npm build pass).
 - [ ] P1-002 Identity and multi-tenancy.
 - [ ] P1-003 PostgreSQL schema/migrations.
 - [ ] AI-001 Provider-neutral model gateway.

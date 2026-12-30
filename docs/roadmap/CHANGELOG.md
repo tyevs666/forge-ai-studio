@@ -2,6 +2,12 @@
 
 All entries distinguish documented intent from implemented functionality.
 
+## 2026-12-30 — Application shell implementation
+- Scaffolded the Next.js/React/TypeScript application foundation.
+- Added a responsive Forge AI Studio workspace shell.
+- Verified P1-001 with passing lint and production build checks.
+- Added a GitHub Actions workflow for lint and build on pushes and pull requests.
+
 ## 2026-12-30 — Initial documentation baseline
 - Established Forge AI Studio product scope and modular architecture.
 - Selected self-operated Firecracker microVMs as a product requirement.
