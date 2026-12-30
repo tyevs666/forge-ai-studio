@@ -22,7 +22,7 @@ Next.js/React/TypeScript modular monolith; PostgreSQL; optional Redis; provider-
 
 ## Implemented and locally verified
 - Next.js application shell and device-local project draft flow hardened with delete/clear-all, 50-draft and 8,000-character caps, quota-specific errors, storage re-read before writes, UUID fallback, and disabled placeholder controls.
-- Automated checks: `npm run lint`, `npm run typecheck` (works on a fresh clone without generated `.next/types`), `npm test` (8 node authorization/authentication tests plus 11 Vitest component tests), and `npm run build` pass locally; CI runs lint, typecheck, test and build.
+- Automated checks: `npm run lint`, `npm run typecheck` (works on a fresh clone without generated `.next/types`), `npm test` (8 node authorization/authentication tests plus 11 Vitest component tests), and `npm run build` pass locally; CI run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`.
 - PostgreSQL dependency and typed pool foundation; versioned identity/tenancy/project schema; RLS policies; transaction-local tenant context; project repository functions.
 - Auth.js credentials provider, register/login/logout routes, bcrypt hashing, and DB-backed session validation/revocation code exist in source.
 - Migration runner with advisory lock and checksum verification, verified against the local Docker PostgreSQL instance.

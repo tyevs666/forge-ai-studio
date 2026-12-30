@@ -8,7 +8,7 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
 - [ ] F0-003 Choose safe Linux host path (BLOCKED by backup/storage review and host-path decision; F0-002 complete; WSL2 nested KVM is available for validation only).
 - [x] F0-004 Create GitHub repo and main branch (DONE).
 - [x] F0-005 Commit documentation baseline (DONE).
-- [x] F0-006 Add CI lint and build workflow (DONE; workflow now runs lint, typecheck, test and build; standalone typecheck no longer depends on Next-generated `LayoutProps`).
+- [x] F0-006 Add CI lint and build workflow (DONE; workflow runs lint, typecheck, test and build; run 52865885063 passed on `cf8f9d8`; standalone typecheck no longer depends on Next-generated `LayoutProps`).
 - [ ] F0-007 Verify `/dev/kvm` read/write in WSL2 Ubuntu (READY; device exists and modules load, but WSL user `tyler` is not in the `kvm` group so access is denied; Firecracker not installed).
 
 ## S1 — Linux/KVM/Firecracker
