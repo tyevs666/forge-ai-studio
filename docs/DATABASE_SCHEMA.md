@@ -1,6 +1,6 @@
 # Database Schema — Initial Implemented Foundation
 
-PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0001_identity_tenancy_projects.sql` and `0002_local_auth_sessions.sql`). Apply them with `npm run db:migrate` after configuring `MIGRATION_DATABASE_URL` (and `DATABASE_URL` for the runtime pool).
+PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0001` identity/tenancy/projects, `0002` local auth sessions, `0003` auth rate limits, `0004` organization owner guard). Apply them with `npm run db:migrate` after configuring `MIGRATION_DATABASE_URL` (and `DATABASE_URL` for the runtime pool).
 
 ## Tables
 - `users`: internal identity principals; email uniqueness is case-insensitive.
@@ -10,13 +10,19 @@ PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0
 - `projects`: tenant-owned project metadata.
 - `project_files`: tenant/project-scoped object keys, SHA-256 hashes and sizes; file bodies are not stored in PostgreSQL.
 - `audit_logs`: append-oriented organization audit events.
+- `auth_sessions`: server-side session validation/revocation records.
+- `auth_rate_limits`: fixed-window login/registration rate-limit counters keyed by sha256 hash.
+
+## Ownership invariant
+- `organization_memberships_require_owner` is a deferred constraint trigger enforcing that every existing organization has at least one `active` owner at transaction commit. It allows atomic two-step ownership transfer and organization cascade deletion.
+- Membership store operations lock the organization row (`FOR UPDATE`) to serialize management changes and reject direct owner removal/demotion; ownership changes go through `transferOrganizationOwnership`.
 
 ## Tenant isolation
 RLS is enabled and forced on organizations, memberships, projects, project_files and audit_logs. Policies read transaction-local settings:
 - `app.current_user_id` allows the current user to discover only their own membership rows.
 - `app.current_organization_id` scopes tenant records and tenant writes.
 
-Use `findActiveMembership` to resolve membership after authenticating the internal user, then use `withTenantTransaction` for tenant data access. Both user and organization IDs must be derived from trusted server-side state.
+Use `withAuthorizedTenantTransaction` (or `authorizeOrganizationAction` for non-transaction checks) so active membership and role are resolved from trusted server-side user IDs before tenant data access. Raw `withTenantTransaction` is only for bootstrap paths such as organization creation.
 
 The application database role must not be a superuser, table owner or have BYPASSRLS. Use a separate migration owner and a least-privileged runtime role. RLS is defense in depth and does not replace application authorization.
 
@@ -30,4 +36,4 @@ The migration runner serializes concurrent runs with a PostgreSQL advisory lock 
 - Local Windows PostgreSQL 19 (port `5433`) and pgAdmin 4 are installed separately; the repository database remains the Docker instance on `55432`.
 
 ## Current limitations
-Database-backed RLS integration tests (including cross-tenant negative cases) and an automated end-to-end auth flow against the live database have not been added yet. Project repository functions are server-side foundations and are not exposed through public API routes until authentication and route-level permission checks are complete.
+Database-backed RLS, ownership and auth-hardening integration tests exist (`npm run test:integration`); an automated end-to-end live auth flow and public API routes have not been added yet. Project/organization services are server-side foundations and are not exposed through HTTP routes/UI until those are implemented.

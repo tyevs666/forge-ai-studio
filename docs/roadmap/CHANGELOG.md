@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Organization ownership guard and membership service
+- Added migration `0004_organization_owner_guard.sql`: deferred constraint trigger requires every existing organization to keep at least one active owner, allowing atomic two-step ownership transfer and cascade organization deletion.
+- Added `src/server/organizations/membership-store.ts` (transactional SQL with per-organization row locking) and `membership-service.ts` (`createOrganization`, `listOrganizationMembers`, `addOrganizationMember`, `updateOrganizationMemberRole`, `removeOrganizationMember`, `transferOrganizationOwnership`) using authorized tenant transactions.
+- Made `withAuthorizedTenantTransaction` resolve membership and role inside the same transaction as tenant data access, removing the membership-check/transaction race.
+- Added `organization-schema.ts` with validation tests (14 Node tests total) and `tests/integration/organization-ownership.test.ts` (6 DB tests including concurrent transfer race); integration suite is now 13 tests.
+- Verified locally: `npm run db:migrate` (applied 0004), `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` (13 pass), `npm run build`.
+
 ## 2026-12-31 — Auth hardening: rate limiting and session cleanup
 - Added migration `0003_auth_rate_limits.sql` and DB-backed fixed-window rate limiting in `src/server/db/rate-limit-store.ts` / `src/server/auth/rate-limit.ts`.
 - Login (`auth.ts`) now enforces per-email (10/15 min) and per-IP (30/15 min) limits before credential verification; registration enforces per-email (3/hour) and per-IP (5/hour) limits before hashing.

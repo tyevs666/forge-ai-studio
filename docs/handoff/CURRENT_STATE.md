@@ -14,7 +14,7 @@ VM capability: `HypervisorPresent=True`; Hyper-V, HypervisorPlatform, VirtualMac
 
 ## Local database verification
 - `docker-compose.yml` runs `forge-ai-studio-postgres` (`postgres:17-alpine`) with a named volume, healthcheck, loopback port `55432->5432`, migration owner `forge_migrator`, and non-superuser runtime role `forge_app` created by `docker/postgres/init/01-create-runtime-role.sh`.
-- Verified 2026-12-31: container healthy; migrations `0001`, `0002` and `0003` applied; `npm run db:migrate` reports all as `SKIP`; `forge_app` connects over TCP with `rolsuper=f` and `rolbypassrls=f`; `organizations` returns 0 rows for `forge_app` without tenant context as expected under RLS.
+- Verified 2026-12-31: container healthy; migrations `0001` through `0004` applied; `npm run db:migrate` reports all as `SKIP`; `forge_app` connects over TCP with `rolsuper=f` and `rolbypassrls=f`; `organizations` returns 0 rows for `forge_app` without tenant context as expected under RLS.
 - Local Windows PostgreSQL 19 service is installed and listens on `5433` (local PostgreSQL 17 listens on `5432`); the repository does not use either by default. pgAdmin 4 is installed at `C:\Program Files\pgAdmin 4`; connection guidance is in `README.md`.
 
 ## Architecture direction
@@ -22,15 +22,16 @@ Next.js/React/TypeScript modular monolith; PostgreSQL; optional Redis; provider-
 
 ## Implemented and locally verified
 - Next.js application shell and device-local project draft flow hardened with delete/clear-all, 50-draft and 8,000-character caps, quota-specific errors, storage re-read before writes, UUID fallback, and disabled placeholder controls.
-- Automated checks: `npm run lint`, `npm run typecheck` (works on a fresh clone without generated `.next/types`), `npm test` (11 Node authorization/authentication tests plus 11 Vitest component tests), `npm run test:integration` (7 DB tests against `forge_app`), `npm run db:cleanup-auth`, and `npm run build` pass locally; CI run 52865885063 passed lint, typecheck, test and build on `cf8f9d8` (CI workflow now also provisions PostgreSQL 17 and runs role setup, migrations and integration tests; remote run pending).
+- Automated checks: `npm run lint`, `npm run typecheck` (works on a fresh clone without generated `.next/types`), `npm test` (14 Node authorization/authentication/schema tests plus 11 Vitest component tests), `npm run test:integration` (13 DB tests against `forge_app`), `npm run db:cleanup-auth`, and `npm run build` pass locally; CI run 52865885063 passed lint, typecheck, test and build on `cf8f9d8` (CI workflow now also provisions PostgreSQL 17 and runs role setup, migrations and integration tests; remote run pending).
 - PostgreSQL dependency and typed pool foundation; versioned identity/tenancy/project schema; RLS policies; transaction-local tenant context; project repository functions.
-- Tenant authorization wrapper (`authorizeOrganizationAction`, `withAuthorizedTenantTransaction`) enforces active membership and role permissions before tenant transactions; project repository uses it.
+- Tenant authorization wrapper (`authorizeOrganizationAction`, `withAuthorizedTenantTransaction`) enforces active membership and role permissions inside the same transaction as tenant data access; project repository uses it.
+- Organization membership service: create organization with first owner, list/add/update/remove non-owner members, and transactional ownership transfer with per-organization row locking; deferred DB trigger blocks removing/demoting the last active owner.
 - Auth.js credentials provider, register/login/logout routes, bcrypt hashing, DB-backed session validation/revocation, per-email/per-IP rate limiting on login and registration, and expired-session/rate-limit cleanup (`db:cleanup-auth`) exist in source.
 - Migration runner with advisory lock and checksum verification (CRLF normalized to LF for Windows checkouts), verified against the local Docker PostgreSQL instance; `db:ensure-runtime-role` idempotently creates/grants `forge_app` for CI and existing volumes.
 - The committed `docs/forge-ai-studio-docs-v1.2.zip` archive was removed.
 
 ## Not yet implemented or verified
-No automated end-to-end browser auth test against the live database; no organization onboarding/invitation APIs, membership management flows, last-owner concurrency guard, or public project API; no AI generation, standalone Linux host setup, Firecracker VM boot, or Rust host manager. Identity provider choice and detailed session/recovery/MFA/retention policies remain open.
+No automated end-to-end browser auth test against the live database; no HTTP routes/UI for organization creation, invitations, membership management, ownership transfer, or projects; no AI generation, standalone Linux host setup, Firecracker VM boot, or Rust host manager. Identity provider choice and detailed session/recovery/MFA/retention policies remain open.
 
 ## Blockers
 - Product decision: approve identity provider and sign-in/recovery/MFA/session policies.

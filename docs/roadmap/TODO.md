@@ -51,9 +51,10 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
   - [ ] Select and implement identity provider/session lifecycle.
   - [x] Verify migration and RLS with PostgreSQL runtime role (DONE; `tests/integration/tenant-isolation.test.ts` 5 tests pass against `forge_app`; `npm run db:migrate` skips 0001/0002).
   - [x] Add login/registration rate limiting and expired-session cleanup (DONE; migration `0003_auth_rate_limits.sql`, DB-backed per-email/per-IP limits in login and registration, `npm run db:cleanup-auth`, 2 integration tests in `tests/integration/auth-hardening.test.ts`).
-  - [ ] Add last-owner guard and organization lifecycle APIs.
+  - [x] Add last-owner guard and transactional ownership transfer (DONE; migration `0004_organization_owner_guard.sql` deferred constraint trigger, `membership-store`/`membership-service` with per-org row locking and atomic transfer; 6 integration tests including concurrent transfer race).
+  - [ ] Add organization lifecycle APIs (HTTP routes for create/members/invitations/ownership).
 - [x] P1-003a Enforce tenant authorization before tenant transactions (DONE; `withAuthorizedTenantTransaction` / `authorizeOrganizationAction` resolve active membership and role before setting RLS context; `listProjects` and `createProject` now require it; unit tests added).
-- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001/0002 applied, migration runner idempotent and CRLF-normalized for Windows checkouts, `forge_app` non-superuser/no BYPASSRLS, and DB-backed RLS/cross-tenant negative tests passing; authenticated project APIs still pending).
+- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001-0004 applied, migration runner idempotent and CRLF-normalized for Windows checkouts, `forge_app` non-superuser/no BYPASSRLS, and 13 DB integration tests passing; authenticated project APIs still pending).
 - [ ] AI-001 Provider-neutral model gateway.
 - [ ] AI-002 Streaming chat/tool calling.
 - [ ] IDE-001 Editor and file explorer.

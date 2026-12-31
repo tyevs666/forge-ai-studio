@@ -64,8 +64,6 @@ before(async () => {
 });
 
 after(async () => {
-  await adminPool.query("DELETE FROM projects WHERE organization_id = ANY($1::uuid[])", [[orgA, orgB]]);
-  await adminPool.query("DELETE FROM organization_memberships WHERE organization_id = ANY($1::uuid[])", [[orgA, orgB]]);
   await adminPool.query("DELETE FROM organizations WHERE id = ANY($1::uuid[])", [[orgA, orgB]]);
   await adminPool.query("DELETE FROM users WHERE id = ANY($1::uuid[])", [[userA, userB]]);
   await adminPool.end();
