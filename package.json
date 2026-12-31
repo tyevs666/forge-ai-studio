@@ -9,6 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts && vitest run",
+    "test:integration": "tsx --test tests/integration/*.test.ts",
+    "db:ensure-runtime-role": "tsx scripts/db/ensure-runtime-role.ts",
+    "db:cleanup-auth": "tsx scripts/db/cleanup-auth.ts",
     "db:migrate": "tsx scripts/db/migrate.ts"
   },
   "dependencies": {

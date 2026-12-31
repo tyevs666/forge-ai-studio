@@ -14,6 +14,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: forge_ai_studio
+          POSTGRES_USER: forge_migrator
+          POSTGRES_PASSWORD: ci_migrator_password
+          FORGE_APP_PASSWORD: ci_runtime_password
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U forge_migrator -d forge_ai_studio"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://forge_app:ci_runtime_password@127.0.0.1:55432/forge_ai_studio
+      MIGRATION_DATABASE_URL: postgresql://forge_migrator:ci_migrator_password@127.0.0.1:55432/forge_ai_studio
+      FORGE_APP_PASSWORD: ci_runtime_password
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,6 +56,14 @@ jobs:
 
       - name: Test
         run: npm test
+
+      - name: Prepare integration database
+        run: |
+          npm run db:ensure-runtime-role
+          npm run db:migrate
+
+      - name: Integration tests
+        run: npm run test:integration
 
       - name: Build
         run: npm run build

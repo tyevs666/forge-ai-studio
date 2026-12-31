@@ -1,22 +1,41 @@
 # Repository instructions for AI coding agents
 
-The repository is the source of truth. Before changing code, read README.md, docs/handoff/CURRENT_STATE.md, docs/handoff/NEXT_STEPS.md, the relevant architecture document and applicable ADRs.
+The repository is the source of truth. Before changing code, read README.md, docs/handoff/CURRENT_STATE.md, docs/handoff/NEXT_STEPS.md, docs/handoff/KNOWN_ISSUES.md, the relevant architecture/sandbox document and applicable ADRs. Never print or commit values from `.env`.
 
 ## Required workflow
 1. Inspect the existing source tree, Git status, tests and infrastructure.
 2. Select or create a task in docs/roadmap/TODO.md with acceptance criteria.
 3. Make the smallest coherent change.
-4. Run relevant formatting, lint, type, test and security checks.
-5. Update docs, TODO, CHANGELOG, CURRENT_STATE and NEXT_STEPS.
+4. Run relevant checks (CI order): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+5. Update docs, TODO, CHANGELOG, CURRENT_STATE and NEXT_STEPS (KNOWN_ISSUES if needed).
 6. Report exact commands and outcomes; never claim an unrun check passed.
 
-## Status vocabulary
-BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only with acceptance evidence.
+## Commands and test layout
+- `npm test` runs two suites: Node's test runner on `tests/*.test.ts` (`tsx --test`) and Vitest on `src/**/*.test.{ts,tsx}` (jsdom, setup in `vitest.setup.ts`). Both must pass.
+- Focused runs: `npx tsx --test tests/authorization.test.ts` or `npx vitest run src/app/workspace-client.test.tsx`.
+- DB integration tests: `npm run test:integration` (needs running PostgreSQL and `.env`; uses migrator for seed/cleanup and `forge_app` for assertions). CI runs them; keep them separate from `npm test`.
+- No formatter or typecheck-before-lint script; ESLint config is `eslint.config.mjs`. CI runs on Node 22.
+- Windows PowerShell: if `npm.ps1` is blocked by execution policy, use `npm.cmd` or `cmd /c "npm ..."`.
+- Server modules import `"server-only"` and read `process.env` at module load; Node tests cover only pure modules (schemas, authz). There are no API/e2e tests yet.
+
+## Database and migrations
+- Local DB is Docker Compose `forge-ai-studio-postgres` (`postgres:17-alpine`) bound to `127.0.0.1:55432`; host ports 5432/5433 belong to unrelated local PostgreSQL services. Start with `docker compose up -d`, migrate with `npm run db:migrate`.
+- Two roles: `forge_migrator` (`MIGRATION_DATABASE_URL`, owns schema) and `forge_app` (`DATABASE_URL`, non-superuser, no `BYPASSRLS`). Never use migration credentials for application traffic.
+- Migration runner (`scripts/db/migrate.ts`) records SHA-256 checksums; editing an already-applied `.sql` file makes it fail. Add new files matching `^\d+_[a-z0-9_-]+\.sql$`.
+- Tenant data must go through `withAuthorizedTenantTransaction(userId, organizationId, action, ...)` (or `authorizeOrganizationAction` first), which verifies active membership and role before setting transaction-local `app.current_user_id` / `app.current_organization_id`. Do not call raw `withTenantTransaction` from routes; RLS trusts the context settings and does not verify membership itself. Default behavior without tenant context is deny/empty under RLS.
+- Migration checksums are computed over LF-normalized SQL, so Windows CRLF checkouts work; still never edit an applied migration. `npm run db:ensure-runtime-role` idempotently creates/grants `forge_app` on existing volumes; `npm run db:cleanup-auth` removes expired/revoked sessions and stale rate-limit rows.
+- Login/registration rate limits are DB-backed (`auth_rate_limits`) and key on sha256-hashed email + client IP from forwarded headers; keep the IP headers behind a trusted proxy in production.
 
 ## Architecture constraints
 TypeScript-first product; Rust for privileged Linux host management and guest agent. Firecracker requires Linux/KVM and must use jailer for production-like execution. Never run untrusted code in the web/API process. Never expose Firecracker API sockets, host shell or platform secrets to tenants/guests. Sandbox access is tenant-scoped and time-limited. No mandatory metered sandbox provider without an approved ADR. Preserve modular boundaries.
 
 Treat prompts, generated code, dependencies, repository content and guest output as untrusted. Use least privilege, validate inputs, avoid logging secrets and do not weaken isolation to pass tests.
+
+## Framework quirks
+- Next.js 16.5.3 app router with `cacheComponents`, `partialPrefetching`, Tailwind v4 via `@tailwindcss/turbopack`, and `proxy.ts` re-exporting `auth` as `proxy` (Next 16 middleware replacement). Check `node_modules/next/dist/docs/` before using unfamiliar Next APIs.
+- Keep `src/app/layout.tsx` children typed as explicit `ReactNode` (not Next-generated `LayoutProps`) so typecheck passes on a fresh clone without `.next/types`.
+- Project drafts in `src/app/workspace-client.tsx` are localStorage-only (`forge-ai-studio.project-drafts.v1`), device-local and not tenant-scoped; don't treat them as server persistence.
+- Status vocabulary: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only with acceptance evidence.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

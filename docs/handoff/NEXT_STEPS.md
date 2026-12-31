@@ -3,14 +3,16 @@
 ## Platform foundation
 1. Resolve remaining identity provider, MFA, recovery, session and organization lifecycle policy decisions.
 2. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add an automated integration test.
-3. Add database-backed tests for RLS using the `forge_app` runtime role, including cross-tenant negative cases.
-4. Add last-active-owner protection and transactional ownership transfer.
-5. Implement organization creation/invitation flows and authenticated project API routes.
-6. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
-7. Keep CI on `main` green; run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`.
+3. Add last-active-owner protection and transactional ownership transfer.
+4. Implement organization creation/invitation flows and authenticated project API routes using `withAuthorizedTenantTransaction`.
+5. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
+6. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
+7. Keep CI on `main` green; watch the next CI run for the new PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
 
 ## Local database operations
-- Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`.
+- Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`. For existing volumes missing the runtime role, run `npm run db:ensure-runtime-role`.
+- Run DB integration tests with `npm run test:integration` (requires `.env` and the running Docker database).
+- Run `npm run db:cleanup-auth` periodically (or before tests) to remove expired/revoked sessions and stale rate-limit rows.
 - Local Windows PostgreSQL 19 (port 5433) and pgAdmin 4 are installed separately; pgAdmin connects to the Docker database using host `127.0.0.1`, port `55432`, database `forge_ai_studio`, and the `forge_app` or `forge_migrator` credentials from `.env`.
 
 ## Sandbox prerequisites

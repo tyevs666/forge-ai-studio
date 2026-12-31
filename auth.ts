@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { compare } from "bcryptjs";
 import { getDatabasePool } from "@/server/db/pool";
 import { credentialsSchema } from "@/server/auth/credentials-schema";
+import { clientIpFromHeaders, enforceRateLimit, hashRateLimitKey, LOGIN_EMAIL_LIMIT, LOGIN_IP_LIMIT } from "@/server/auth/rate-limit";
 
 const DUMMY_PASSWORD_HASH = "$2b$12$NXUg9wA7E97l6P6ENchLeO1adr.6gljsH0UoDFijmWGuXWWoeacWS";
 
@@ -14,9 +15,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Credentials({
     name: "Email and password",
     credentials: { email: { label: "Email", type: "email" }, password: { label: "Password", type: "password" } },
-    async authorize(raw) {
+    async authorize(raw, request) {
       const parsed = credentialsSchema.safeParse(raw);
       if (!parsed.success) return null;
+      const ip = clientIpFromHeaders(request.headers);
+      const [emailLimit, ipLimit] = await Promise.all([
+        enforceRateLimit({ key: hashRateLimitKey("login-email", parsed.data.email), ...LOGIN_EMAIL_LIMIT }),
+        enforceRateLimit({ key: hashRateLimitKey("login-ip", ip), ...LOGIN_IP_LIMIT }),
+      ]);
+      if (!emailLimit.allowed || !ipLimit.allowed) return null;
       const result = await getDatabasePool().query<{id:string;email:string;display_name:string|null;password_hash:string|null}>(
         "SELECT id,email,display_name,password_hash FROM users WHERE lower(email)=$1 AND status='active' LIMIT 1",
         [parsed.data.email],

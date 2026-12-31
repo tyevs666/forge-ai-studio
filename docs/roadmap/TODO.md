@@ -49,9 +49,11 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
   - [x] Add PostgreSQL identity, organization, membership and tenant data schema.
   - [x] Add RLS policies and tenant transaction helpers.
   - [ ] Select and implement identity provider/session lifecycle.
-  - [ ] Verify migration and RLS with PostgreSQL runtime role.
+  - [x] Verify migration and RLS with PostgreSQL runtime role (DONE; `tests/integration/tenant-isolation.test.ts` 5 tests pass against `forge_app`; `npm run db:migrate` skips 0001/0002).
+  - [x] Add login/registration rate limiting and expired-session cleanup (DONE; migration `0003_auth_rate_limits.sql`, DB-backed per-email/per-IP limits in login and registration, `npm run db:cleanup-auth`, 2 integration tests in `tests/integration/auth-hardening.test.ts`).
   - [ ] Add last-owner guard and organization lifecycle APIs.
-- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001/0002 applied, migration runner idempotent, forge_app non-superuser/no BYPASSRLS and default RLS visibility verified; database-backed RLS negative tests still pending).
+- [x] P1-003a Enforce tenant authorization before tenant transactions (DONE; `withAuthorizedTenantTransaction` / `authorizeOrganizationAction` resolve active membership and role before setting RLS context; `listProjects` and `createProject` now require it; unit tests added).
+- [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001/0002 applied, migration runner idempotent and CRLF-normalized for Windows checkouts, `forge_app` non-superuser/no BYPASSRLS, and DB-backed RLS/cross-tenant negative tests passing; authenticated project APIs still pending).
 - [ ] AI-001 Provider-neutral model gateway.
 - [ ] AI-002 Streaming chat/tool calling.
 - [ ] IDE-001 Editor and file explorer.

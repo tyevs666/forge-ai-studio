@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-31 — Auth hardening: rate limiting and session cleanup
+- Added migration `0003_auth_rate_limits.sql` and DB-backed fixed-window rate limiting in `src/server/db/rate-limit-store.ts` / `src/server/auth/rate-limit.ts`.
+- Login (`auth.ts`) now enforces per-email (10/15 min) and per-IP (30/15 min) limits before credential verification; registration enforces per-email (3/hour) and per-IP (5/hour) limits before hashing.
+- Added `npm run db:cleanup-auth` to delete expired/revoked sessions and stale rate-limit records.
+- Added `tests/integration/auth-hardening.test.ts` (2 tests: limiter limits/reset and cleanup); integration suite now has 7 tests.
+- Verified locally: `npm run db:migrate` (applied 0003), `npm run db:cleanup-auth`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` (7 pass), `npm run build`.
+
+## 2026-12-31 — Tenant authorization enforcement and DB integration tests
+- Added `authorizeOrganizationAction` and `withAuthorizedTenantTransaction`; project repository functions now require active membership and the matching permission before opening a tenant transaction.
+- Added pure membership-authorization checks with unit tests (11 Node tests total).
+- Added `tests/integration/tenant-isolation.test.ts` (5 DB tests) verifying `forge_app` least privilege, default-deny with no tenant context, tenant-scoped reads, user-scoped membership discovery, and cross-tenant write rejection.
+- Added `npm run test:integration` and `npm run db:ensure-runtime-role` (idempotent role/grant setup for CI and existing volumes); CI now starts PostgreSQL 17 and runs migrations plus integration tests.
+- Fixed migration checksum verification to normalize CRLF to LF, unblocking `npm run db:migrate` on Windows checkouts with `core.autocrlf=true`.
+- Verified locally: `npm run db:migrate`, `npm run db:ensure-runtime-role`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration`, `npm run build`.
+
 ## 2026-12-30 — Local PostgreSQL verification, draft hardening, tests and hardware check
 - Verified local Docker Compose PostgreSQL 17 (`forge-ai-studio-postgres`) on `127.0.0.1:55432`: healthy container, migrations `0001`/`0002` applied, migration runner idempotent, `forge_app` non-superuser without `BYPASSRLS`, and RLS default visibility checked.
 - Documented local Windows PostgreSQL 19 on port `5433`, local PostgreSQL 17 on `5432`, and pgAdmin 4 connection details for the Docker instance.

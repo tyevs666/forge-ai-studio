@@ -2,7 +2,11 @@
 
 - Authentication provider roadmap, MFA, account recovery, organization lifecycle and session policy decisions remain open even though an initial Auth.js credentials foundation exists.
 - No account/organization onboarding, invitations, membership management APIs or last-active-owner concurrency guard yet.
-- Docker PostgreSQL is configured locally and migrations `0001`/`0002` apply, but database-backed RLS integration tests (including cross-tenant negative cases) and an end-to-end live auth test have not been added.
+- DB-backed RLS integration tests now cover `forge_app` least privilege, default-deny, tenant isolation, cross-tenant write rejection, rate-limit windows and session cleanup (`npm run test:integration`), but there is still no end-to-end live register/login/logout test and no browser e2e suite.
+- Rate limiting keys login/registration IP via `x-forwarded-for`/`x-real-ip`; deploy behind a trusted proxy that overwrites those headers before public exposure. Cleanup (`npm run db:cleanup-auth`) is a manual script and is not scheduled yet.
+- The CI integration job added on 2026-12-31 has not yet been verified in a remote GitHub Actions run.
+- `withTenantTransaction` itself trusts its context arguments; code must go through `withAuthorizedTenantTransaction`/`authorizeOrganizationAction` (which check active membership and role) rather than calling it directly.
+- Tenant membership check and tenant transaction are separate DB round trips; a membership revoked between them could still complete that in-flight transaction.
 - Local Docker uses `postgres:17-alpine` on `127.0.0.1:55432` with `forge_migrator` (owner) and `forge_app` (least-privileged runtime role). Keep migration credentials out of application traffic.
 - Local Windows PostgreSQL 17 and 19 services listen on `5432` and `5433`; the repository database is the Docker container on `55432`. Do not confuse them when connecting pgAdmin 4.
 - RLS membership discovery relies on transaction-local internal user context set only after authentication.
@@ -14,5 +18,5 @@
 - Firecracker is not installed in WSL2 or elsewhere; Ubuntu/Firecracker/kernel compatibility must be pinned and verified.
 - Network addressing/router capabilities are unknown; backup target and retention policy are undecided.
 - Local project drafts are stored unencrypted in browser localStorage; they are device-local, persist independently of accounts, and are not organization-scoped.
-- Automated coverage includes 8 node tests and 11 Vitest component tests; there are no database integration, RLS, API or end-to-end browser tests yet.
+- Automated coverage includes 11 Node tests, 11 Vitest component tests and 7 PostgreSQL integration tests; there are no API or end-to-end browser tests yet.
 - Navigation entries other than Workspace and the project switcher/account/notification controls are disabled placeholders until their features exist.

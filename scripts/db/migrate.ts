@@ -14,7 +14,7 @@ async function main(){
   const directory=join(process.cwd(),"migrations");
   const names=(await readdir(directory)).filter(name=>/^\d+_[a-z0-9_-]+\.sql$/.test(name)).sort();
   for(const name of names){
-   const sql=await readFile(join(directory,name),"utf8"),checksum=createHash("sha256").update(sql).digest("hex");
+   const sql=(await readFile(join(directory,name),"utf8")).replace(/\r\n/g,"\n"),checksum=createHash("sha256").update(sql).digest("hex");
    const existing=await client.query<{checksum:string}>("SELECT checksum FROM schema_migrations WHERE name=$1",[name]);
    if(existing.rowCount){if(existing.rows[0].checksum!==checksum)throw new Error(`Applied migration was modified: ${name}`);console.log(`SKIP ${name}`);continue;}
    await client.query("BEGIN");
