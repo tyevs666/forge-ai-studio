@@ -1,7 +1,8 @@
 # Known Issues and Open Questions
 
 - Authentication provider roadmap, MFA, account recovery, organization lifecycle and session policy decisions remain open even though an initial Auth.js credentials foundation exists.
-- No HTTP routes/UI for account/organization onboarding, invitations, membership management, ownership transfer or project CRUD yet; server-side services exist (`src/server/organizations/membership-service.ts`, `src/server/projects/repository.ts`) but are not exposed.
+- Project CRUD HTTP routes exist (`/api/projects`, `/api/projects/[projectId]`) but have no live HTTP integration tests; organization onboarding, invitations, membership management and ownership transfer still have services only (`src/server/organizations/membership-service.ts`) with no routes/UI.
+- Project-file metadata service exists but file bodies/object storage are not implemented; no Code Studio editor/file explorer UI, terminal/preview broker, or sandbox host yet. Code Studio architecture and UI mockups are in `docs/studio/`.
 - Invitation tokens, invited-status activation/expiry and member self-leave are not implemented; `addOrganizationMember` adds existing active users directly.
 - DB-backed RLS integration tests now cover `forge_app` least privilege, default-deny, tenant isolation, cross-tenant write rejection, rate-limit windows and session cleanup (`npm run test:integration`), but there is still no end-to-end live register/login/logout test and no browser e2e suite.
 - Rate limiting keys login/registration IP via `x-forwarded-for`/`x-real-ip`; deploy behind a trusted proxy that overwrites those headers before public exposure. Cleanup (`npm run db:cleanup-auth`) is a manual script and is not scheduled yet.
@@ -19,5 +20,5 @@
 - Firecracker is not installed in WSL2 or elsewhere; Ubuntu/Firecracker/kernel compatibility must be pinned and verified.
 - Network addressing/router capabilities are unknown; backup target and retention policy are undecided.
 - Local project drafts are stored unencrypted in browser localStorage; they are device-local, persist independently of accounts, and are not organization-scoped.
-- Automated coverage includes 14 Node tests, 11 Vitest component tests and 13 PostgreSQL integration tests; there are no API or end-to-end browser tests yet.
+- Automated coverage includes 23 Node tests, 11 Vitest component tests and 21 PostgreSQL integration tests; there are no live HTTP API or end-to-end browser tests yet.
 - Navigation entries other than Workspace and the project switcher/account/notification controls are disabled placeholders until their features exist.

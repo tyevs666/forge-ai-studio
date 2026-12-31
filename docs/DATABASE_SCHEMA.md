@@ -36,4 +36,4 @@ The migration runner serializes concurrent runs with a PostgreSQL advisory lock 
 - Local Windows PostgreSQL 19 (port `5433`) and pgAdmin 4 are installed separately; the repository database remains the Docker instance on `55432`.
 
 ## Current limitations
-Database-backed RLS, ownership and auth-hardening integration tests exist (`npm run test:integration`); an automated end-to-end live auth flow and public API routes have not been added yet. Project/organization services are server-side foundations and are not exposed through HTTP routes/UI until those are implemented.
+Database-backed RLS, ownership, auth-hardening, project and project-file integration tests exist (`npm run test:integration`); an automated end-to-end live auth flow and live HTTP route tests have not been added yet. Project CRUD routes exist under `/api/projects`; organization/membership services are not exposed through HTTP routes/UI yet. Project-file rows store metadata only; object storage bodies are not implemented.

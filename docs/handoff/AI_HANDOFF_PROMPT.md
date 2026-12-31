@@ -12,7 +12,7 @@ All-in-one studio for developers and nontechnical creators; Windows workstation 
 - Local Docker PostgreSQL: `docker compose up -d` -> `forge-ai-studio-postgres` (`postgres:17-alpine`) on `127.0.0.1:55432`, `forge_migrator` owner and least-privileged `forge_app` runtime role. Migrations applied and verified locally; `npm run db:migrate` skips both with checksums.
 - Windows host also has PostgreSQL 19 on port `5433` (PostgreSQL 17 on `5432`) and pgAdmin 4 installed separately. Do not confuse those with the repository Docker DB on `55432`; pgAdmin connection instructions are in `README.md`.
 - Workstation: Lenovo 12LN000BUS, Intel i5-13420H (8C/12T), 16 GB RAM, Samsung 512 GB SSD, Windows 11 Pro build 26300. Hyper-V/VBS active; WSL2 Ubuntu exposes VMX and `/dev/kvm` with nested KVM, but user `tyler` is not in the `kvm` group, so read/write is denied and Firecracker is not installed. WSL2 is validation-only; standalone Linux host path is undecided.
-- Verification commands currently passing locally (2026-12-31): `npm run lint`, `npm run typecheck`, `npm test` (14 node + 11 Vitest tests), `npm run test:integration` (13 DB tests), `npm run build`, `npm run db:migrate` (migrations 0001-0004 applied), `npm run db:ensure-runtime-role`, `npm run db:cleanup-auth`, and `docker compose ps`. CI workflow now also provisions PostgreSQL 17 and runs migrations plus integration tests; remote run pending after prior passing run `52865885063` on `cf8f9d8`.
+- Verification commands currently passing locally (2026-12-31): `npm run lint`, `npm run typecheck`, `npm test` (23 node + 11 Vitest tests), `npm run test:integration` (21 DB tests), `npm run build`, `npm run db:migrate` (migrations 0001-0004 applied), `npm run db:ensure-runtime-role`, `npm run db:cleanup-auth`, and `docker compose ps`. CI workflow now also provisions PostgreSQL 17 and runs migrations plus integration tests; remote run pending after prior passing run `52865885063` on `cf8f9d8`.
 - Windows PowerShell note: if `npm.ps1` is blocked by execution policy, run via `npm.cmd` or `cmd /c "npm ..."`.
 
 ## Handoff constraints and cautions
@@ -23,7 +23,7 @@ All-in-one studio for developers and nontechnical creators; Windows workstation 
 
 ## Immediate next priorities
 1. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add automated coverage.
-2. HTTP routes/UI for organization creation, membership management/invitations, ownership transfer and project CRUD using `withAuthorizedTenantTransaction`; add a live register/login/logout integration test and schedule `db:cleanup-auth`.
+2. HTTP routes/UI for organization creation, membership management/invitations and ownership transfer; wire project UI to `/api/projects`; start Code Studio explorer/editor using the project-file metadata service (`docs/studio/CODE_STUDIO.md`); add a live register/login/logout integration test and schedule `db:cleanup-auth`.
 3. In WSL2 Ubuntu add user `tyler` to the `kvm` group, restart WSL and verify `/dev/kvm` read/write; benchmark/free RAM, plan the standalone Linux/KVM host path, then validate a pinned Firecracker guest.
 
 For each task define acceptance criteria, implement the smallest coherent change, test, document, update TODO/CHANGELOG/CURRENT_STATE/NEXT_STEPS. At session end list work, exact commands/tests and outcomes, failures, changed files, blockers and next three tasks. Never invent completion or claim an unrun check passed.

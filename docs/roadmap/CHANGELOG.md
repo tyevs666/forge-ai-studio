@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Code Studio kickoff: project APIs, file metadata, architecture and mockups
+- Added authenticated project CRUD API routes (`/api/projects` GET/POST, `/api/projects/[projectId]` GET/PATCH/DELETE) using session auth and tenant/membership authorization; errors map to 400/401/403/404/500 generically with `Cache-Control: no-store`.
+- Refactored project DB logic into testable `project-store.ts` and extended `repository.ts` with `getProject`/`updateProject`/`deleteProject`; added 2 schema tests and 4 API-store integration tests.
+- Added project-file metadata service (`file-rules.ts`, `file-store.ts`, `file-service.ts`) over `project_files` with strict path/sha256/size/object-key validation, tenant-scoped CRUD, friendly unique-constraint errors; added 7 unit + 4 integration tests.
+- Added Code Studio architecture document (`docs/studio/CODE_STUDIO.md`) and UI mockups (`docs/studio/mockups/code-studio-editor.svg`, `code-studio-workflow.svg`, `README.md`).
+- Verified locally: `npm run lint`, `npm run typecheck`, `npm test` (23 Node + 11 Vitest), `npm run test:integration` (21 DB tests), `npm run build`.
+
 ## 2026-12-31 — Organization ownership guard and membership service
 - Added migration `0004_organization_owner_guard.sql`: deferred constraint trigger requires every existing organization to keep at least one active owner, allowing atomic two-step ownership transfer and cascade organization deletion.
 - Added `src/server/organizations/membership-store.ts` (transactional SQL with per-organization row locking) and `membership-service.ts` (`createOrganization`, `listOrganizationMembers`, `addOrganizationMember`, `updateOrganizationMemberRole`, `removeOrganizationMember`, `transferOrganizationOwnership`) using authorized tenant transactions.

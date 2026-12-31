@@ -36,6 +36,7 @@ Treat prompts, generated code, dependencies, repository content and guest output
 - Next.js 16.5.3 app router with `cacheComponents`, `partialPrefetching`, Tailwind v4 via `@tailwindcss/turbopack`, and `proxy.ts` re-exporting `auth` as `proxy` (Next 16 middleware replacement). Check `node_modules/next/dist/docs/` before using unfamiliar Next APIs.
 - Keep `src/app/layout.tsx` children typed as explicit `ReactNode` (not Next-generated `LayoutProps`) so typecheck passes on a fresh clone without `.next/types`.
 - Project drafts in `src/app/workspace-client.tsx` are localStorage-only (`forge-ai-studio.project-drafts.v1`), device-local and not tenant-scoped; don't treat them as server persistence.
+- Project CRUD API lives at `src/app/api/projects/**` (session auth via `getAuthenticatedPrincipal`, tenant checks via repositories). Project-file backend is metadata-only (`src/server/projects/file-rules.ts` pure rules, `file-store.ts` testable DB store, `file-service.ts` server-only wrapper); don't add `"server-only"` to store/rules files or integration tests can't import them. Code Studio architecture/mockups live in `docs/studio/`.
 - Status vocabulary: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only with acceptance evidence.
 
 <!-- BEGIN:nextjs-agent-rules -->

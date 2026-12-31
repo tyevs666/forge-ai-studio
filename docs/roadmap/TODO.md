@@ -55,10 +55,13 @@ Statuses: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only wit
   - [ ] Add organization lifecycle APIs (HTTP routes for create/members/invitations/ownership).
 - [x] P1-003a Enforce tenant authorization before tenant transactions (DONE; `withAuthorizedTenantTransaction` / `authorizeOrganizationAction` resolve active membership and role before setting RLS context; `listProjects` and `createProject` now require it; unit tests added).
 - [ ] P1-003 PostgreSQL schema/migrations and tenant-scoped project persistence (IN_PROGRESS; schema and repository foundation added; local Docker PostgreSQL 17 on 127.0.0.1:55432 verified with migrations 0001-0004 applied, migration runner idempotent and CRLF-normalized for Windows checkouts, `forge_app` non-superuser/no BYPASSRLS, and 13 DB integration tests passing; authenticated project APIs still pending).
+- [x] P1-004 Authenticated project CRUD API (DONE; `/api/projects` GET/POST and `/api/projects/[projectId]` GET/PATCH/DELETE with session auth + tenant/membership authorization, generic error mapping, store/service split and 4 DB tests).
+- [x] IDE-001a Code Studio architecture and UI mockups (DONE; `docs/studio/CODE_STUDIO.md`, `docs/studio/mockups/code-studio-editor.svg`, `code-studio-workflow.svg`, `mockups/README.md`).
+- [x] IDE-001b Project-file metadata service (DONE; `file-rules`/`file-store`/`file-service` over `project_files` with strict path/sha256/size/object-key validation, tenant-scoped CRUD, duplicate handling; 7 unit + 4 integration tests).
+- [ ] IDE-001 Editor and file explorer (IN_PROGRESS; backend metadata service ready; browser editor UI and object-storage body I/O pending).
 - [ ] AI-001 Provider-neutral model gateway.
 - [ ] AI-002 Streaming chat/tool calling.
-- [ ] IDE-001 Editor and file explorer.
-- [ ] IDE-002 Sandbox terminal and preview.
+- [ ] IDE-002 Sandbox terminal and preview (broker/sandbox host not yet implemented).
 - [ ] AG-001 Agent definitions and scoped tools.
 - [ ] WF-001 Durable workflow execution.
 - [ ] APP-001 Visual app builder.

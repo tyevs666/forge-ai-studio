@@ -3,10 +3,11 @@
 ## Platform foundation
 1. Resolve remaining identity provider, MFA, recovery, session and organization lifecycle policy decisions.
 2. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add an automated integration test.
-3. Add HTTP routes/UI for organizations, membership management (including invitation flow), ownership transfer and authenticated project APIs using the membership/project services.
-4. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
-5. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
-6. Keep CI on `main` green; watch the next CI run for the new PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
+3. Add HTTP routes/UI for organizations, membership management (including invitation flow) and ownership transfer using the membership service; wire project UI to `/api/projects`.
+4. Start Code Studio UI (file explorer + editor) using the project-file metadata service; add object-storage body I/O; then terminal/preview broker only after sandbox prerequisites are proven.
+5. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
+6. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
+7. Keep CI on `main` green; watch the next CI run for the new PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
 
 ## Local database operations
 - Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`. For existing volumes missing the runtime role, run `npm run db:ensure-runtime-role`.
