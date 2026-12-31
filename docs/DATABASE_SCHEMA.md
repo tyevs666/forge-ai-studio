@@ -1,6 +1,6 @@
 # Database Schema — Initial Implemented Foundation
 
-PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0001` identity/tenancy/projects, `0002` local auth sessions, `0003` auth rate limits, `0004` organization owner guard, `0005` organization member read policy). Apply them with `npm run db:migrate` after configuring `MIGRATION_DATABASE_URL` (and `DATABASE_URL` for the runtime pool).
+PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0001` identity/tenancy/projects, `0002` local auth sessions, `0003` auth rate limits, `0004` organization owner guard, `0005` organization member read policy, `0006` AI usage events). Apply them with `npm run db:migrate` after configuring `MIGRATION_DATABASE_URL` (and `DATABASE_URL` for the runtime pool).
 
 ## Tables
 - `users`: internal identity principals; email uniqueness is case-insensitive.
@@ -12,13 +12,14 @@ PostgreSQL is the source of truth. Versioned migrations are in `migrations/` (`0
 - `audit_logs`: append-oriented organization audit events.
 - `auth_sessions`: server-side session validation/revocation records.
 - `auth_rate_limits`: fixed-window login/registration rate-limit counters keyed by sha256 hash.
+- `ai_usage_events`: tenant/project/actor-scoped AI request metering (provider, model, status `completed`/`failed`/`cancelled`, token counts, duration); metadata only, never prompts or file contents.
 
 ## Ownership invariant
 - `organization_memberships_require_owner` is a deferred constraint trigger enforcing that every existing organization has at least one `active` owner at transaction commit. It allows atomic two-step ownership transfer and organization cascade deletion.
 - Membership store operations lock the organization row (`FOR UPDATE`) to serialize management changes and reject direct owner removal/demotion; ownership changes go through `transferOrganizationOwnership`.
 
 ## Tenant isolation
-RLS is enabled and forced on organizations, memberships, projects, project_files and audit_logs. Policies read transaction-local settings:
+RLS is enabled and forced on organizations, memberships, projects, project_files, audit_logs and ai_usage_events. Policies read transaction-local settings:
 - `app.current_user_id` allows the current user to discover only their own membership rows, and (via `organizations_member_read` added in `0005`) to read organizations where they hold an active membership without setting tenant context.
 - `app.current_organization_id` scopes tenant records and tenant writes.
 
@@ -31,10 +32,10 @@ The migration runner serializes concurrent runs with a PostgreSQL advisory lock 
 
 ## Local verification (2026-12-31)
 - Docker Compose runs `postgres:17-alpine` as `forge-ai-studio-postgres` on `127.0.0.1:55432` with migration owner `forge_migrator` and runtime role `forge_app` created by `docker/postgres/init/01-create-runtime-role.sh`.
-- Migrations `0001`–`0005` are applied; rerunning `npm run db:migrate` reports `SKIP` for each with checksum verification.
+- Migrations `0001`–`0006` are applied; rerunning `npm run db:migrate` reports `SKIP` for each with checksum verification.
 - `forge_app` connects over TCP and is not a superuser and has no `BYPASSRLS`; querying `organizations` without user or tenant context returns 0 rows.
 - Local Windows PostgreSQL 19 (port `5433`) and pgAdmin 4 are installed separately; the repository database remains the Docker instance on `55432`.
-- Current DB integration suite: 29 tests (`npm run test:integration`) covering RLS, tenant isolation, ownership, auth hardening, project API store, organization lifecycle and project-file content.
+- Current DB integration suite: 33 tests (`npm run test:integration`) covering RLS, tenant isolation, ownership, auth hardening, project API store, organization lifecycle, project-file content and AI gateway metering/RLS.
 
 ## Current limitations
-An automated end-to-end live auth flow and live HTTP route tests have not been added yet. Organization lifecycle, project CRUD and file-content routes exist under `/api/organizations` and `/api/projects`; membership/ownership management is API-only (no browser UI) and pending invitation tokens are not implemented. Project-file rows store metadata only; UTF-8 text file bodies live in local object storage (`OBJECT_STORAGE_DIR`, default `.data/object-storage`) and are verified by SHA-256 on read. Deleting a project/organization cascades metadata rows but does not garbage-collect object blobs.
+An automated end-to-end live auth flow and live HTTP route tests have not been added yet. Organization lifecycle, project CRUD, file-content and AI chat routes exist under `/api/organizations` and `/api/projects`; membership/ownership management is API-only (no browser UI) and pending invitation tokens are not implemented. `ai_usage_events` has no read/query API yet. Project-file rows store metadata only; UTF-8 text file bodies live in local object storage (`OBJECT_STORAGE_DIR`, default `.data/object-storage`) and are verified by SHA-256 on read. Deleting a project/organization cascades metadata rows but does not garbage-collect object blobs.

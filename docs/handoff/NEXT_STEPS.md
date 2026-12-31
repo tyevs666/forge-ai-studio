@@ -6,7 +6,7 @@
 3. Add organization/membership management UI (members, roles, ownership transfer) and decide whether to add pending invitation tokens/expiry, member self-leave and project rename/archive UI; slide-over or inline member management can reuse existing APIs.
 4. Add object-storage blob garbage collection for deleted projects/organizations and content-addressed blob deduplication/reference counting if desired; keep the local adapter for development and define a production object-storage provider/encryption/lifecycle ADR.
 5. Decide whether to replace or link browser-only project drafts (`localStorage`) to server-backed projects in `/studio`; add richer editor features (rename/move file, binary/large-file metadata view, CodeMirror/Monaco decision) as needed.
-6. Add Phase 3 AI core: provider-neutral model gateway, streaming chat/tool calling, project context assembly and metering (no provider-specific credentials in client code).
+6. Build on the completed Phase 3 AI core: add a Code Studio chat UI for `POST /api/projects/[projectId]/ai/chat`, an allowlisted server-side tool execution loop for agent tools, per-organization AI rate limits/token quotas, and live provider smoke tests; keep provider credentials server-side only. Then continue with AG-001 agent definitions/scoped tools.
 7. Terminal broker, preview proxy and Git integration (IDE-002/IDE-003) only after sandbox prerequisites are proven; debugging remains deferred.
 8. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
 9. Keep CI on `main` green; watch the next CI run for the PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).

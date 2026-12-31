@@ -1,8 +1,6 @@
 import "server-only";
-import path from "node:path";
 import { withAuthorizedTenantTransaction } from "../auth/tenant-authorization";
-import { createLocalObjectStorage } from "../storage/local-object-storage";
-import type { ObjectStorage } from "../storage/object-storage";
+import { getObjectStorage } from "../storage/object-storage-service";
 import {
   createTextProjectFile as createTextFile,
   deleteProjectFileWithContent as deleteFileWithContent,
@@ -13,16 +11,6 @@ import {
 import type { ProjectFileRecord } from "./file-rules";
 
 export type { ProjectFileWithContent } from "./file-content-ops";
-
-let defaultStorage: ObjectStorage | null = null;
-
-function getObjectStorage(): ObjectStorage {
-  if (!defaultStorage) {
-    const root = process.env.OBJECT_STORAGE_DIR?.trim() || path.join(process.cwd(), ".data", "object-storage");
-    defaultStorage = createLocalObjectStorage(root);
-  }
-  return defaultStorage;
-}
 
 export async function readProjectFileContent(input: {
   organizationId: string;

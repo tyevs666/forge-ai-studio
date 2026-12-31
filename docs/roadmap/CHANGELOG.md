@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-31 — Phase 3 AI core: model gateway, streaming chat, context assembly and metering
+- Added provider-neutral AI contracts (`src/server/ai/model-provider.ts`), strict chat/tool/attachment validation and bounded untrusted project-context assembly (`ai-rules.ts`), fail-closed environment config resolution (`provider-config.ts`), and a server-only OpenAI-compatible streaming adapter (`openai-compatible-provider.ts`) supporting SSE and non-stream responses, fragmented tool calls, usage, timeouts/abort propagation, response caps and sanitized errors.
+- Added `ai:chat` permission for owner/admin/member, `ai-gateway.ts` orchestration (authorized tenant context load, attachment selection, blob SHA-256 verification, NDJSON event stream, cancellation) and server-only `ai-service.ts`; provider is read from `AI_PROVIDER`/`AI_BASE_URL`/`AI_API_KEY`/`AI_MODEL`/`AI_TIMEOUT_MS` and fails closed with 503 when unconfigured.
+- Added authenticated `POST /api/projects/[projectId]/ai/chat` NDJSON streaming route with bounded body size (`AI_REQUEST_MAX_BYTES`), error mapping (400/401/403/404/503/500), `Cache-Control: no-store`, and `handleAiRouteError`.
+- Added migration `0006_ai_usage_events.sql` with forced tenant RLS, `ai-usage-store.ts` metering and `ai.chat.completed`/`failed`/`cancelled` audit events (metadata excludes prompts and file content).
+- Added shared `object-storage-service.ts` helper (reused by file-content service) and documented optional AI env vars in `.env.example`.
+- Added tests: 5 Node unit tests in `tests/ai-rules.test.ts`, 4 Node unit tests in `tests/ai-provider.test.ts`, and 4 DB integration tests in `tests/integration/ai-gateway.test.ts` (happy path + metering/RLS/audit, mid-stream failure, authorization/validation/not-configured, cancellation). Updated `tests/authorization.test.ts` for `ai:chat`.
+- Verified locally: `npm run db:migrate` (applied 0006), `npm run lint`, `npm run typecheck`, `npm test` (39 Node + 14 Vitest), `npm run test:integration` (33 DB tests), `npm run build`.
+
 ## 2026-12-31 — Organization lifecycle APIs, file content storage and Code Studio UI
 - Added migration `0005_organization_member_read.sql`: user-scoped RLS policy lets authenticated users read organizations where they hold an active membership (tenant policies still govern tenant-context access).
 - Added `withUserTransaction` and organization lifecycle routes under `/api/organizations` (list/create/get/update/delete), member list/add-by-email/role-change/remove, and ownership transfer; extended `membership-store`/`membership-service` with user organization listing, organization update/delete and active-user email lookup. Invitations add existing active users directly by email; pending invitation tokens remain future work.
