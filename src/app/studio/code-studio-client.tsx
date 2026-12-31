@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { AiChatPanel } from "./ai-chat-panel";
 
 export const MAX_FILE_CONTENT_BYTES = 512 * 1024;
 
@@ -536,6 +537,13 @@ export function CodeStudioClient() {
                   <span>Commands and terminal are not connected yet.</span>
                 </div>
               </section>
+
+              <AiChatPanel
+                key={`${selectedOrgId}:${selectedProjectId}`}
+                organizationId={selectedOrgId}
+                projectId={selectedProjectId}
+                attachedFilePath={selectedFile?.path ?? null}
+              />
             </div>
           )}
         </>

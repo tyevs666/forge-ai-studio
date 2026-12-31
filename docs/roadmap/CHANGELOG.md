@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Code Studio AI chat panel
+- Added `AiChatPanel` (`src/app/studio/ai-chat-panel.tsx`) to Code Studio: prompt composer, streaming NDJSON reader for `/api/projects/[projectId]/ai/chat`, incremental assistant text, provider/model header, context included/omitted/truncated summary, tool-call list, token usage, finish metadata, HTTP/stream error display, multi-turn history (last 20 text turns), Ctrl/Cmd+Enter submit and Cancel via `AbortController`.
+- Attaches the currently open file path as project context when a request is sent; resets conversation state when switching organization/project.
+- Added responsive three-column workspace styling (chat panel collapses below editor under 1100px) in `globals.css`.
+- Added 3 Vitest component tests in `src/app/studio/ai-chat-panel.test.tsx` covering streamed events/request payload, multi-turn history plus HTTP errors, and cancellation; Vitest suite is now 17 tests.
+- Verified locally: `npm run lint`, `npm run typecheck`, `npm test` (39 Node + 17 Vitest), `npm run build`.
+
 ## 2026-12-31 — Phase 3 AI core: model gateway, streaming chat, context assembly and metering
 - Added provider-neutral AI contracts (`src/server/ai/model-provider.ts`), strict chat/tool/attachment validation and bounded untrusted project-context assembly (`ai-rules.ts`), fail-closed environment config resolution (`provider-config.ts`), and a server-only OpenAI-compatible streaming adapter (`openai-compatible-provider.ts`) supporting SSE and non-stream responses, fragmented tool calls, usage, timeouts/abort propagation, response caps and sanitized errors.
 - Added `ai:chat` permission for owner/admin/member, `ai-gateway.ts` orchestration (authorized tenant context load, attachment selection, blob SHA-256 verification, NDJSON event stream, cancellation) and server-only `ai-service.ts`; provider is read from `AI_PROVIDER`/`AI_BASE_URL`/`AI_API_KEY`/`AI_MODEL`/`AI_TIMEOUT_MS` and fails closed with 503 when unconfigured.
