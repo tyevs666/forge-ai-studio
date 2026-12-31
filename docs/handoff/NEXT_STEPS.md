@@ -9,7 +9,7 @@
 6. Build on the completed Phase 3 AI core and Code Studio chat panel: add an allowlisted server-side tool execution loop for agent tools, per-organization AI rate limits/token quotas, conversation persistence if desired, and live provider smoke tests; keep provider credentials server-side only. Then continue with AG-001 agent definitions/scoped tools.
 7. Terminal broker, preview proxy and Git integration (IDE-002/IDE-003) only after sandbox prerequisites are proven; debugging remains deferred.
 8. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
-9. Keep CI on `main` green; watch the next CI run for the PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
+9. Keep CI on `main` green; the PostgreSQL service, runtime-role setup and integration-test steps passed remotely in run `52898493211` on `7d59704` (and `52898154598` on `80eafa9`). Watch runs for subsequent commits.
 
 ## Local database operations
 - Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`. For existing volumes missing the runtime role, run `npm run db:ensure-runtime-role`.

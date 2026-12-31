@@ -6,6 +6,7 @@
 - Wired project delete (`repository.ts`) and organization delete (`membership-service.ts`) through the cleanup operations so deleting a project/organization removes its stored file bodies.
 - Added 3 DB integration tests in `tests/integration/blob-cleanup.test.ts` (project cleanup/authorization/missing project, organization cleanup/authorization, best-effort failure tolerance); integration suite is now 36 tests.
 - Verified locally: `npm run lint`, `npm run typecheck`, `npm test` (39 Node + 17 Vitest), `npm run test:integration` (36 DB tests), `npm run build`.
+- Confirmed remote CI run `52898493211` passed lint, typecheck, test, build and the PostgreSQL 17 integration job on `7d59704` (and `52898154598` on `80eafa9`).
 
 ## 2026-12-31 — Code Studio AI chat panel
 - Added `AiChatPanel` (`src/app/studio/ai-chat-panel.tsx`) to Code Studio: prompt composer, streaming NDJSON reader for `/api/projects/[projectId]/ai/chat`, incremental assistant text, provider/model header, context included/omitted/truncated summary, tool-call list, token usage, finish metadata, HTTP/stream error display, multi-turn history (last 20 text turns), Ctrl/Cmd+Enter submit and Cancel via `AbortController`.
