@@ -12,6 +12,7 @@ export type OrganizationMember = {
   createdAt: Date;
 };
 export type OrganizationSummary = { id: string; name: string; slug: string };
+export type UserOrganization = OrganizationSummary & { role: OrganizationRole };
 
 function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "23505";
@@ -53,6 +54,59 @@ export async function createOrganizationWithOwner(
     if (isUniqueViolation(error)) throw new Error("Organization slug is already in use.");
     throw error;
   }
+}
+
+export async function listOrganizationsForUser(client: PoolClient, userId: string): Promise<UserOrganization[]> {
+  const result = await client.query<{ id: string; name: string; slug: string; role: OrganizationRole }>(
+    `SELECT o.id, o.name, o.slug, m.role
+     FROM organizations o
+     JOIN organization_memberships m ON m.organization_id = o.id
+     WHERE m.user_id = $1 AND m.status = 'active'
+     ORDER BY o.name ASC, o.id ASC`,
+    [userId],
+  );
+  return result.rows.map((row) => ({ id: row.id, name: row.name, slug: row.slug, role: row.role }));
+}
+
+export async function getOrganization(client: PoolClient, organizationId: string): Promise<OrganizationSummary | null> {
+  const result = await client.query<OrganizationSummary>(
+    "SELECT id, name, slug FROM organizations WHERE id = $1 LIMIT 1",
+    [organizationId],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function updateOrganization(
+  client: PoolClient,
+  input: { organizationId: string; name: string; slug: string },
+): Promise<OrganizationSummary> {
+  await lockOrganization(client, input.organizationId);
+  try {
+    const result = await client.query<OrganizationSummary>(
+      "UPDATE organizations SET name = $2, slug = $3, updated_at = now() WHERE id = $1 RETURNING id, name, slug",
+      [input.organizationId, input.name, input.slug],
+    );
+    return result.rows[0];
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new Error("Organization slug is already in use.");
+    throw error;
+  }
+}
+
+export async function deleteOrganization(client: PoolClient, organizationId: string): Promise<boolean> {
+  await lockOrganization(client, organizationId);
+  const result = await client.query("DELETE FROM organizations WHERE id = $1", [organizationId]);
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function findActiveUserIdByEmail(client: PoolClient, email: string): Promise<string | null> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
+  const result = await client.query<{ id: string }>(
+    "SELECT id FROM users WHERE lower(email) = $1 AND status = 'active' LIMIT 1",
+    [normalized],
+  );
+  return result.rows[0]?.id ?? null;
 }
 
 export async function listOrganizationMembers(client: PoolClient, organizationId: string): Promise<OrganizationMember[]> {

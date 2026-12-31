@@ -127,6 +127,7 @@ export async function getProjectFile(
 export async function createProjectFile(
   client: PoolClient,
   input: {
+    id?: string;
     organizationId: string;
     projectId: string;
     path: string;
@@ -141,16 +142,104 @@ export async function createProjectFile(
     contentSha256: input.contentSha256,
     sizeBytes: input.sizeBytes,
   });
+  if (input.id !== undefined && (typeof input.id !== "string" || input.id.trim().length === 0)) {
+    throw new Error("File id must be a non-empty string.");
+  }
   await assertProjectBelongsToOrganization(client, input.organizationId, input.projectId);
   try {
     const result = await client.query<ProjectFileRow>(
-      `INSERT INTO project_files(organization_id, project_id, path, object_key, content_sha256, size_bytes)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       RETURNING ${PROJECT_FILE_COLUMNS}`,
+      input.id === undefined
+        ? `INSERT INTO project_files(organization_id, project_id, path, object_key, content_sha256, size_bytes)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING ${PROJECT_FILE_COLUMNS}`
+        : `INSERT INTO project_files(id, organization_id, project_id, path, object_key, content_sha256, size_bytes)
+           VALUES ($7, $1, $2, $3, $4, $5, $6)
+           RETURNING ${PROJECT_FILE_COLUMNS}`,
       [
         input.organizationId,
         input.projectId,
         metadata.path,
+        metadata.objectKey,
+        metadata.contentSha256,
+        metadata.sizeBytes,
+        ...(input.id === undefined ? [] : [input.id]),
+      ],
+    );
+    return mapProjectFile(result.rows[0]);
+  } catch (error) {
+    translateWriteError(error);
+  }
+}
+
+export async function getProjectFileUsage(
+  client: PoolClient,
+  input: { organizationId: string; projectId: string },
+): Promise<{ fileCount: number; totalBytes: number }> {
+  await assertProjectBelongsToOrganization(client, input.organizationId, input.projectId);
+  const result = await client.query<{ file_count: string | number; total_bytes: string | number }>(
+    `SELECT COUNT(*)::int AS file_count, COALESCE(SUM(size_bytes), 0)::text AS total_bytes
+     FROM project_files
+     WHERE organization_id = $1 AND project_id = $2`,
+    [input.organizationId, input.projectId],
+  );
+  const row = result.rows[0];
+  const fileCount = typeof row.file_count === "number" ? row.file_count : Number(row.file_count);
+  const totalBytes = typeof row.total_bytes === "number" ? row.total_bytes : Number(row.total_bytes);
+  if (!Number.isSafeInteger(fileCount) || !Number.isSafeInteger(totalBytes)) {
+    throw new Error("Stored project file usage is outside the supported range.");
+  }
+  return { fileCount, totalBytes };
+}
+
+export async function replaceProjectFileContent(
+  client: PoolClient,
+  input: {
+    organizationId: string;
+    projectId: string;
+    fileId: string;
+    objectKey: string;
+    contentSha256: string;
+    sizeBytes: number;
+    expectedSha256?: string;
+  },
+): Promise<ProjectFileRecord> {
+  if (typeof input.fileId !== "string" || input.fileId.trim().length === 0) {
+    throw new Error("File id must be a non-empty string.");
+  }
+  const metadata = validateUpdateProjectFileMetadata({
+    objectKey: input.objectKey,
+    contentSha256: input.contentSha256,
+    sizeBytes: input.sizeBytes,
+  });
+  if (input.expectedSha256 !== undefined) {
+    try {
+      validateUpdateProjectFileMetadata({ contentSha256: input.expectedSha256 });
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "Expected content SHA-256 is invalid.");
+    }
+  }
+  await assertProjectBelongsToOrganization(client, input.organizationId, input.projectId);
+  const existing = await client.query<ProjectFileRow>(
+    `SELECT ${PROJECT_FILE_COLUMNS} FROM project_files
+     WHERE organization_id = $1 AND project_id = $2 AND id = $3
+     FOR UPDATE`,
+    [input.organizationId, input.projectId, input.fileId],
+  );
+  const row = existing.rows[0];
+  if (!row) throw new Error("Project file not found.");
+  if (input.expectedSha256 !== undefined && row.content_sha256 !== input.expectedSha256) {
+    throw new Error("File has changed since it was loaded. Reload and try again.");
+  }
+  try {
+    const result = await client.query<ProjectFileRow>(
+      `UPDATE project_files
+       SET object_key = $4, content_sha256 = $5, size_bytes = $6, updated_at = now()
+       WHERE organization_id = $1 AND project_id = $2 AND id = $3
+       RETURNING ${PROJECT_FILE_COLUMNS}`,
+      [
+        input.organizationId,
+        input.projectId,
+        input.fileId,
         metadata.objectKey,
         metadata.contentSha256,
         metadata.sizeBytes,

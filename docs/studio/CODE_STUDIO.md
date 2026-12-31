@@ -1,6 +1,6 @@
 # Code Studio Architecture — Phase 4
 
-Status: PROPOSED (design only; no Code Studio implementation exists yet).
+Status: PARTIALLY IMPLEMENTED — editor UI, file explorer, project file metadata/content persistence, local object storage and audit events are implemented; terminal broker, preview proxy, Git integration and debugging remain proposed (blocked by the sandbox track).
 Scope: editor UI, file explorer, project file persistence, terminal broker, preview proxy, Git integration, and deferred debugging for the Code Studio domain.
 
 Related docs: `docs/roadmap/ROADMAP.md` (Phase 4), `docs/SYSTEM_ARCHITECTURE.md`, `docs/IDENTITY_TENANCY_REQUIREMENTS.md`, `docs/DATABASE_SCHEMA.md`, `docs/sandbox/SECURITY.md`, `docs/sandbox/NETWORKING.md`, `docs/sandbox/PROVISIONING_API.md`, `docs/sandbox/STORAGE.md`, `docs/handoff/CURRENT_STATE.md`.
@@ -16,10 +16,11 @@ Related docs: `docs/roadmap/ROADMAP.md` (Phase 4), `docs/SYSTEM_ARCHITECTURE.md`
 
 ## 2. Current repo baseline (facts this design builds on)
 
-- `project_files` table already exists in migration `0001`: `organization_id`, `project_id`, `path` (1–1024 chars, no leading `/` or `..` segments), `object_key`, `content_sha256`, `size_bytes`, timestamps, `UNIQUE(project_id, path)` and `UNIQUE(organization_id, object_key)`. RLS is enabled and forced on `project_files`.
-- File bodies are not stored in PostgreSQL. Durable source/artifacts belong in Git and object storage (`docs/sandbox/STORAGE.md`); object storage is not yet implemented or configured.
-- `projects` repository (`src/server/projects/repository.ts`) uses `withAuthorizedTenantTransaction`; HTTP routes/UI for projects and organizations do not exist yet. Local project drafts in `src/app/workspace-client.tsx` are browser `localStorage` only and are not tenant-scoped.
-- Permission matrix (`src/server/auth/authorization.ts`) currently covers organization/membership/project actions only. `audit_logs` table and RLS exist; no Code Studio audit events are emitted yet.
+- `project_files` table exists in migration `0001`: `organization_id`, `project_id`, `path` (1–1024 chars, no leading `/` or `..` segments), `object_key`, `content_sha256`, `size_bytes`, timestamps, `UNIQUE(project_id, path)` and `UNIQUE(organization_id, object_key)`. RLS is enabled and forced on `project_files`.
+- File bodies are not stored in PostgreSQL. Durable source/artifacts belong in Git and object storage (`docs/sandbox/STORAGE.md`). A local filesystem `ObjectStorage` adapter is implemented (`src/server/storage/`) under `OBJECT_STORAGE_DIR` (default `.data/object-storage`); keys are server-generated as `org/<org>/project/<project>/files/<fileId>/<sha256>` and validated against traversal. A production object-storage provider, encryption/lifecycle policy and blob garbage collection remain open.
+- Implemented HTTP routes: `/api/organizations/**` (list/create/get/update/delete, members, ownership transfer) and `/api/projects/**` (CRUD plus `/api/projects/[projectId]/files` GET/POST and `/api/projects/[projectId]/files/[fileId]` GET/PUT/DELETE). File-content routes enforce UTF-8 text, 512 KiB/file, 8 MiB/project, 200 files/project, `expectedSha256` optimistic concurrency, SHA-256 integrity verification on read, best-effort blob cleanup on failed writes and `audit_logs` events (`project_file.created`/`updated`/`deleted`).
+- `/studio` UI implements organization/project onboarding and pickers, file explorer, text editor with dirty/save state, conflict display, and create/delete. Local project drafts in `src/app/workspace-client.tsx` remain browser `localStorage` only and are not tenant-scoped.
+- Permission matrix (`src/server/auth/authorization.ts`) currently covers organization/membership/project actions only; file-content routes currently use `project:read`/`project:create`/`project:update` rather than dedicated `project_file:*` actions. `audit_logs` table and RLS exist; file create/update/delete events are emitted.
 - Sandbox host manager, provisioning API, guest agent, terminal/preview brokers and scheduler are planned but not implemented. KVM/Firecracker host validation is still pending (`docs/handoff/CURRENT_STATE.md`).
 
 ## 3. Component design

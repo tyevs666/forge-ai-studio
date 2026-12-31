@@ -1,18 +1,26 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { withAuthorizedTenantTransaction } from "../auth/tenant-authorization";
-import { withTenantTransaction } from "../db/tenant-transaction";
+import { withTenantTransaction, withUserTransaction } from "../db/tenant-transaction";
 import { manageableRoleSchema, organizationSchema, type ManageableRole } from "../auth/organization-schema";
 import {
   addOrganizationMember as addMember,
   createOrganizationWithOwner,
+  deleteOrganization as deleteOrganizationInStore,
+  findActiveUserIdByEmail,
+  getOrganization as getOrganizationInStore,
   listOrganizationMembers as listMembers,
+  listOrganizationsForUser as listOrganizationsForUserInStore,
   removeOrganizationMember as removeMember,
   transferOrganizationOwnership as transferOwnership,
+  updateOrganization as updateOrganizationInStore,
   updateOrganizationMemberRole as updateRole,
   type OrganizationMember,
   type OrganizationSummary,
+  type UserOrganization,
 } from "./membership-store";
+
+export type { OrganizationMember, OrganizationSummary, UserOrganization } from "./membership-store";
 
 export async function createOrganization(input: { userId: string; name: string; slug: string }): Promise<OrganizationSummary> {
   if (!input.userId) throw new Error("Authenticated user is required.");
@@ -26,6 +34,45 @@ export async function createOrganization(input: { userId: string; name: string; 
       name: parsed.name,
       slug: parsed.slug,
     }),
+  );
+}
+
+export async function listOrganizationsForUser(userId: string): Promise<UserOrganization[]> {
+  if (!userId) throw new Error("Authenticated user is required.");
+  return withUserTransaction(userId, (client) => listOrganizationsForUserInStore(client, userId));
+}
+
+export async function getOrganization(input: {
+  organizationId: string;
+  actorUserId: string;
+}): Promise<OrganizationSummary | null> {
+  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "organization:read", (client) =>
+    getOrganizationInStore(client, input.organizationId),
+  );
+}
+
+export async function updateOrganization(input: {
+  organizationId: string;
+  actorUserId: string;
+  name: string;
+  slug: string;
+}): Promise<OrganizationSummary> {
+  const parsed = organizationSchema.parse({ name: input.name, slug: input.slug });
+  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "organization:update", (client) =>
+    updateOrganizationInStore(client, {
+      organizationId: input.organizationId,
+      name: parsed.name,
+      slug: parsed.slug,
+    }),
+  );
+}
+
+export async function deleteOrganization(input: {
+  organizationId: string;
+  actorUserId: string;
+}): Promise<boolean> {
+  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "organization:delete", (client) =>
+    deleteOrganizationInStore(client, input.organizationId),
   );
 }
 
@@ -45,6 +92,23 @@ export async function addOrganizationMember(input: {
   return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "membership:manage", (client) =>
     addMember(client, { organizationId: input.organizationId, userId: input.userId, role }),
   );
+}
+
+export async function addOrganizationMemberByEmail(input: {
+  organizationId: string;
+  actorUserId: string;
+  email: string;
+  role: ManageableRole;
+}): Promise<OrganizationMember> {
+  const role = manageableRoleSchema.parse(input.role);
+  if (typeof input.email !== "string" || input.email.trim().length === 0) {
+    throw new Error("Email is required.");
+  }
+  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "membership:manage", async (client) => {
+    const userId = await findActiveUserIdByEmail(client, input.email);
+    if (!userId) throw new Error("No active user found with that email.");
+    return addMember(client, { organizationId: input.organizationId, userId, role });
+  });
 }
 
 export async function updateOrganizationMemberRole(input: {

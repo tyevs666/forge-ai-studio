@@ -1,13 +1,15 @@
 # Next Steps
 
-## Platform foundation
-1. Resolve remaining identity provider, MFA, recovery, session and organization lifecycle policy decisions.
-2. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add an automated integration test.
-3. Add HTTP routes/UI for organizations, membership management (including invitation flow) and ownership transfer using the membership service; wire project UI to `/api/projects`.
-4. Start Code Studio UI (file explorer + editor) using the project-file metadata service; add object-storage body I/O; then terminal/preview broker only after sandbox prerequisites are proven.
-5. Replace browser-only project drafts with organization-scoped server persistence after auth and authorization routes are complete.
-6. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
-7. Keep CI on `main` green; watch the next CI run for the new PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
+## Platform foundation and Code Studio
+1. Resolve remaining identity provider, MFA, recovery, session and Code Studio sandbox permission mapping decisions.
+2. Verify register/login/logout end-to-end against the local Docker PostgreSQL instance and add an automated integration test; add live HTTP route tests for `/api/organizations`, `/api/projects` and file-content routes.
+3. Add organization/membership management UI (members, roles, ownership transfer) and decide whether to add pending invitation tokens/expiry, member self-leave and project rename/archive UI; slide-over or inline member management can reuse existing APIs.
+4. Add object-storage blob garbage collection for deleted projects/organizations and content-addressed blob deduplication/reference counting if desired; keep the local adapter for development and define a production object-storage provider/encryption/lifecycle ADR.
+5. Decide whether to replace or link browser-only project drafts (`localStorage`) to server-backed projects in `/studio`; add richer editor features (rename/move file, binary/large-file metadata view, CodeMirror/Monaco decision) as needed.
+6. Add Phase 3 AI core: provider-neutral model gateway, streaming chat/tool calling, project context assembly and metering (no provider-specific credentials in client code).
+7. Terminal broker, preview proxy and Git integration (IDE-002/IDE-003) only after sandbox prerequisites are proven; debugging remains deferred.
+8. Schedule `npm run db:cleanup-auth` (cron/host job) and document retention expectations.
+9. Keep CI on `main` green; watch the next CI run for the PostgreSQL service, runtime-role setup and integration-test steps (run 52865885063 passed lint, typecheck, test and build on `cf8f9d8`).
 
 ## Local database operations
 - Docker PostgreSQL is running on `127.0.0.1:55432` (`forge-ai-studio-postgres`); confirm with `docker compose ps` and `npm run db:migrate`. For existing volumes missing the runtime role, run `npm run db:ensure-runtime-role`.

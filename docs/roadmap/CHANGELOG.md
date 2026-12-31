@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-31 — Organization lifecycle APIs, file content storage and Code Studio UI
+- Added migration `0005_organization_member_read.sql`: user-scoped RLS policy lets authenticated users read organizations where they hold an active membership (tenant policies still govern tenant-context access).
+- Added `withUserTransaction` and organization lifecycle routes under `/api/organizations` (list/create/get/update/delete), member list/add-by-email/role-change/remove, and ownership transfer; extended `membership-store`/`membership-service` with user organization listing, organization update/delete and active-user email lookup. Invitations add existing active users directly by email; pending invitation tokens remain future work.
+- Added local object storage adapter (`src/server/storage/object-storage.ts`, `local-object-storage.ts`) with path-traversal-safe key validation and atomic writes; default root is `.data/object-storage` (ignored by Git), configurable via `OBJECT_STORAGE_DIR`.
+- Added project file content rules/service/ops (`file-content-rules.ts`, `file-content-ops.ts`, `file-content-service.ts`): UTF-8 text files up to 512 KiB, 8 MiB per project, 200 files per project, content-addressed tenant/project/file-scoped object keys, SHA-256 integrity verification, `expectedSha256` conflict detection, best-effort blob cleanup and `audit_logs` events for create/update/delete.
+- Added authenticated file-content API routes (`/api/projects/[projectId]/files` GET/POST, `/api/projects/[projectId]/files/[fileId]` GET/PUT/DELETE) with bounded JSON request bodies, quota/conflict/validation error mapping and `Cache-Control: no-store`.
+- Built Code Studio UI at `/studio` with shared `AppShell` rail/topbar (Workspace and Code Studio active), organization/project onboarding, file explorer, text editor, dirty/save state, conflict errors and create/delete flows.
+- Added tests: 7 Node unit tests (`file-content.test.ts`, `local-object-storage.test.ts`), 3 Vitest component tests (`code-studio-client.test.tsx`), 4 DB integration tests each for organization lifecycle and file content (`organization-lifecycle.test.ts`, `project-file-content.test.ts`).
+- Updated docs (`README`, `docs/studio/CODE_STUDIO.md`, `DATABASE_SCHEMA`, handoff docs, TODO). Verified locally: `npm run db:migrate` (applied 0005), `npm run lint`, `npm run typecheck`, `npm test` (30 Node + 14 Vitest), `npm run test:integration` (29 DB tests), `npm run build`.
+
 ## 2026-12-31 — Code Studio kickoff: project APIs, file metadata, architecture and mockups
 - Added authenticated project CRUD API routes (`/api/projects` GET/POST, `/api/projects/[projectId]` GET/PATCH/DELETE) using session auth and tenant/membership authorization; errors map to 400/401/403/404/500 generically with `Cache-Control: no-store`.
 - Refactored project DB logic into testable `project-store.ts` and extended `repository.ts` with `getProject`/`updateProject`/`deleteProject`; added 2 schema tests and 4 API-store integration tests.

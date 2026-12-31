@@ -1,9 +1,10 @@
 # Known Issues and Open Questions
 
 - Authentication provider roadmap, MFA, account recovery, organization lifecycle and session policy decisions remain open even though an initial Auth.js credentials foundation exists.
-- Project CRUD HTTP routes exist (`/api/projects`, `/api/projects/[projectId]`) but have no live HTTP integration tests; organization onboarding, invitations, membership management and ownership transfer still have services only (`src/server/organizations/membership-service.ts`) with no routes/UI.
-- Project-file metadata service exists but file bodies/object storage are not implemented; no Code Studio editor/file explorer UI, terminal/preview broker, or sandbox host yet. Code Studio architecture and UI mockups are in `docs/studio/`.
-- Invitation tokens, invited-status activation/expiry and member self-leave are not implemented; `addOrganizationMember` adds existing active users directly.
+- Organization lifecycle, project CRUD and file-content HTTP routes exist (`/api/organizations/**`, `/api/projects/**`) but have no live HTTP route-level tests; organization/membership management and ownership transfer have APIs but no browser UI (Code Studio currently offers organization/project create and org/project selection only).
+- Code Studio editor/explorer, project-file metadata/content APIs, local filesystem object storage and audit events are implemented (text-only, 512 KiB/file, 8 MiB/project, 200 files/project); terminal broker, preview proxy, Git integration, debugging and sandbox host are not implemented yet. Code Studio architecture and UI mockups are in `docs/studio/`.
+- Invitation tokens, invited-status activation/expiry and member self-leave are not implemented; `addOrganizationMember`/`addOrganizationMemberByEmail` add existing active users directly (members UI does not surface this yet).
+- Local object storage (`OBJECT_STORAGE_DIR`, default `.data/object-storage`) is a development adapter: blobs are not encrypted, there is no production object-storage provider or lifecycle policy, and deleting a project/organization removes metadata rows via cascade but does not garbage-collect their blobs.
 - DB-backed RLS integration tests now cover `forge_app` least privilege, default-deny, tenant isolation, cross-tenant write rejection, rate-limit windows and session cleanup (`npm run test:integration`), but there is still no end-to-end live register/login/logout test and no browser e2e suite.
 - Rate limiting keys login/registration IP via `x-forwarded-for`/`x-real-ip`; deploy behind a trusted proxy that overwrites those headers before public exposure. Cleanup (`npm run db:cleanup-auth`) is a manual script and is not scheduled yet.
 - The CI integration job added on 2026-12-31 has not yet been verified in a remote GitHub Actions run.
@@ -12,7 +13,7 @@
 - Local Docker uses `postgres:17-alpine` on `127.0.0.1:55432` with `forge_migrator` (owner) and `forge_app` (least-privileged runtime role). Keep migration credentials out of application traffic.
 - Local Windows PostgreSQL 17 and 19 services listen on `5432` and `5433`; the repository database is the Docker container on `55432`. Do not confuse them when connecting pgAdmin 4.
 - RLS membership discovery relies on transaction-local internal user context set only after authentication.
-- Project persistence functions are not exposed to public routes until route-level authorization is complete.
+- File content is UTF-8 text only with NUL characters rejected; binaries, rename/move, folders-as-entities and cross-project copy are not supported. `project_files` metadata rows cascade on project/organization deletion but object-storage blobs are left for future garbage collection. Object keys include a unique file ID (not globally content-deduplicated) to satisfy `UNIQUE(organization_id, object_key)`.
 - Firmware VT-x is active through Hyper-V/VBS; direct `Win32_Processor` virtualization fields report False because the hypervisor is present, so use Hyper-V/WSL2 evidence rather than those fields for this machine.
 - A standalone Linux host installation path has not been selected; WSL2 nested KVM is available for initial validation but is not the production-like host.
 - WSL2 Ubuntu exposes `/dev/kvm` (root:kvm 660) with VMX, `kvm`/`kvm_intel` loaded and `nested=Y`, but the `tyler` user is not in the `kvm` group, so `/dev/kvm` read/write is currently denied.
@@ -20,5 +21,5 @@
 - Firecracker is not installed in WSL2 or elsewhere; Ubuntu/Firecracker/kernel compatibility must be pinned and verified.
 - Network addressing/router capabilities are unknown; backup target and retention policy are undecided.
 - Local project drafts are stored unencrypted in browser localStorage; they are device-local, persist independently of accounts, and are not organization-scoped.
-- Automated coverage includes 23 Node tests, 11 Vitest component tests and 21 PostgreSQL integration tests; there are no live HTTP API or end-to-end browser tests yet.
-- Navigation entries other than Workspace and the project switcher/account/notification controls are disabled placeholders until their features exist.
+- Automated coverage includes 30 Node tests, 14 Vitest component tests and 29 PostgreSQL integration tests; there are no live HTTP API or end-to-end browser tests yet.
+- Code Studio (`/studio`) is enabled in the rail; Projects, Agents and Deploy navigation entries, notifications, and terminal/preview editor footer hints remain disabled placeholders until their features exist.

@@ -11,7 +11,7 @@ The repository is the source of truth. Before changing code, read README.md, doc
 6. Report exact commands and outcomes; never claim an unrun check passed.
 
 ## Commands and test layout
-- `npm test` runs two suites: Node's test runner on `tests/*.test.ts` (`tsx --test`) and Vitest on `src/**/*.test.{ts,tsx}` (jsdom, setup in `vitest.setup.ts`). Both must pass.
+- `npm test` runs two suites: Node's test runner on `tests/*.test.ts` (`tsx --test`) and Vitest on `src/**/*.test.{ts,tsx}` (jsdom, setup in `vitest.setup.ts`). Both must pass. Component tests stub `fetch` (see `src/app/studio/code-studio-client.test.tsx`).
 - Focused runs: `npx tsx --test tests/authorization.test.ts` or `npx vitest run src/app/workspace-client.test.tsx`.
 - DB integration tests: `npm run test:integration` (needs running PostgreSQL and `.env`; uses migrator for seed/cleanup and `forge_app` for assertions). CI runs them; keep them separate from `npm test`.
 - No formatter or typecheck-before-lint script; ESLint config is `eslint.config.mjs`. CI runs on Node 22.
@@ -36,7 +36,7 @@ Treat prompts, generated code, dependencies, repository content and guest output
 - Next.js 16.5.3 app router with `cacheComponents`, `partialPrefetching`, Tailwind v4 via `@tailwindcss/turbopack`, and `proxy.ts` re-exporting `auth` as `proxy` (Next 16 middleware replacement). Check `node_modules/next/dist/docs/` before using unfamiliar Next APIs.
 - Keep `src/app/layout.tsx` children typed as explicit `ReactNode` (not Next-generated `LayoutProps`) so typecheck passes on a fresh clone without `.next/types`.
 - Project drafts in `src/app/workspace-client.tsx` are localStorage-only (`forge-ai-studio.project-drafts.v1`), device-local and not tenant-scoped; don't treat them as server persistence.
-- Project CRUD API lives at `src/app/api/projects/**` (session auth via `getAuthenticatedPrincipal`, tenant checks via repositories). Project-file backend is metadata-only (`src/server/projects/file-rules.ts` pure rules, `file-store.ts` testable DB store, `file-service.ts` server-only wrapper); don't add `"server-only"` to store/rules files or integration tests can't import them. Code Studio architecture/mockups live in `docs/studio/`.
+- Project CRUD API lives at `src/app/api/projects/**` and organization lifecycle API at `src/app/api/organizations/**` (session auth via `getAuthenticatedPrincipal`, tenant checks via authorized transactions). Project-file backend: pure rules `file-rules.ts`/`file-content-rules.ts`, testable DB/content ops `file-store.ts`/`file-content-ops.ts`, server-only wrappers `file-service.ts`/`file-content-service.ts`; don't add `"server-only"` to store/rules/ops files or integration tests can't import them. File bodies live in local object storage (`src/server/storage/`, `OBJECT_STORAGE_DIR`, default `.data/object-storage`, gitignored); DB rows hold metadata only. Code Studio UI is `/studio` (`src/app/studio/`) using shared `src/app/_components/app-shell.tsx`; architecture/mockups live in `docs/studio/`.
 - Status vocabulary: BACKLOG, READY, IN_PROGRESS, BLOCKED, REVIEW, DONE. Mark DONE only with acceptance evidence.
 
 <!-- BEGIN:nextjs-agent-rules -->

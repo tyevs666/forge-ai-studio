@@ -19,3 +19,20 @@ export async function withTenantTransaction<T>(
  }catch(error){await client.query("ROLLBACK");throw error;}
  finally{client.release();}
 }
+
+/** User-scoped transaction without tenant context (for listing a user's own organizations). */
+export async function withUserTransaction<T>(
+ userId:string,
+ operation:(client:PoolClient)=>Promise<T>,
+):Promise<T>{
+ if(!userId)throw new Error("Authenticated user context is required.");
+ const client=await getDatabasePool().connect();
+ try{
+  await client.query("BEGIN");
+  await client.query("SELECT set_config('app.current_user_id',$1,true)",[userId]);
+  const result=await operation(client);
+  await client.query("COMMIT");
+  return result;
+ }catch(error){await client.query("ROLLBACK");throw error;}
+ finally{client.release();}
+}
