@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-31 — Object-storage blob cleanup on project/organization deletion
+- Added `src/server/storage/blob-cleanup-ops.ts`: `deleteProjectWithBlobCleanup` and `deleteOrganizationWithBlobCleanup` collect project-file object keys inside an authorized tenant transaction under a row lock, delete metadata rows, then remove blobs best-effort after commit (cleanup failures leave orphans instead of failing committed deletion).
+- Added `lockProjectForDelete` (`project-store.ts`), exported `lockOrganization` (`membership-store.ts`), and object-key listing queries (`listProjectFileObjectKeys`, `listOrganizationProjectFileObjectKeys` in `file-store.ts`).
+- Wired project delete (`repository.ts`) and organization delete (`membership-service.ts`) through the cleanup operations so deleting a project/organization removes its stored file bodies.
+- Added 3 DB integration tests in `tests/integration/blob-cleanup.test.ts` (project cleanup/authorization/missing project, organization cleanup/authorization, best-effort failure tolerance); integration suite is now 36 tests.
+- Verified locally: `npm run lint`, `npm run typecheck`, `npm test` (39 Node + 17 Vitest), `npm run test:integration` (36 DB tests), `npm run build`.
+
 ## 2026-12-31 — Code Studio AI chat panel
 - Added `AiChatPanel` (`src/app/studio/ai-chat-panel.tsx`) to Code Studio: prompt composer, streaming NDJSON reader for `/api/projects/[projectId]/ai/chat`, incremental assistant text, provider/model header, context included/omitted/truncated summary, tool-call list, token usage, finish metadata, HTTP/stream error display, multi-turn history (last 20 text turns), Ctrl/Cmd+Enter submit and Cancel via `AbortController`.
 - Attaches the currently open file path as project context when a request is sent; resets conversation state when switching organization/project.

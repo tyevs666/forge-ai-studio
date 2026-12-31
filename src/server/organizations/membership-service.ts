@@ -3,10 +3,11 @@ import { randomUUID } from "node:crypto";
 import { withAuthorizedTenantTransaction } from "../auth/tenant-authorization";
 import { withTenantTransaction, withUserTransaction } from "../db/tenant-transaction";
 import { manageableRoleSchema, organizationSchema, type ManageableRole } from "../auth/organization-schema";
+import { deleteOrganizationWithBlobCleanup } from "../storage/blob-cleanup-ops";
+import { getObjectStorage } from "../storage/object-storage-service";
 import {
   addOrganizationMember as addMember,
   createOrganizationWithOwner,
-  deleteOrganization as deleteOrganizationInStore,
   findActiveUserIdByEmail,
   getOrganization as getOrganizationInStore,
   listOrganizationMembers as listMembers,
@@ -71,8 +72,9 @@ export async function deleteOrganization(input: {
   organizationId: string;
   actorUserId: string;
 }): Promise<boolean> {
-  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "organization:delete", (client) =>
-    deleteOrganizationInStore(client, input.organizationId),
+  return deleteOrganizationWithBlobCleanup(
+    { runTenantTransaction: withAuthorizedTenantTransaction, storage: getObjectStorage() },
+    input,
   );
 }
 

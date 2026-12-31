@@ -108,6 +108,28 @@ export async function listProjectFiles(
   return result.rows.map(mapProjectFile);
 }
 
+export async function listProjectFileObjectKeys(
+  client: PoolClient,
+  input: { organizationId: string; projectId: string },
+): Promise<string[]> {
+  const result = await client.query<{ object_key: string }>(
+    "SELECT object_key FROM project_files WHERE organization_id = $1 AND project_id = $2 ORDER BY id ASC",
+    [input.organizationId, input.projectId],
+  );
+  return result.rows.map((row) => row.object_key);
+}
+
+export async function listOrganizationProjectFileObjectKeys(
+  client: PoolClient,
+  organizationId: string,
+): Promise<string[]> {
+  const result = await client.query<{ object_key: string }>(
+    "SELECT object_key FROM project_files WHERE organization_id = $1 ORDER BY id ASC",
+    [organizationId],
+  );
+  return result.rows.map((row) => row.object_key);
+}
+
 export async function getProjectFile(
   client: PoolClient,
   input: { organizationId: string; projectId: string; fileId?: string; path?: string },

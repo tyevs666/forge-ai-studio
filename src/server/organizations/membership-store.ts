@@ -18,7 +18,7 @@ function isUniqueViolation(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && (error as { code?: string }).code === "23505";
 }
 
-async function lockOrganization(client: PoolClient, organizationId: string): Promise<void> {
+export async function lockOrganization(client: PoolClient, organizationId: string): Promise<void> {
   const result = await client.query("SELECT id FROM organizations WHERE id = $1 FOR UPDATE", [organizationId]);
   if (result.rowCount === 0) throw new Error("Organization not found.");
 }

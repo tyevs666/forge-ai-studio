@@ -184,6 +184,17 @@ export async function updateProject(
   return row ? mapProject(row) : null;
 }
 
+export async function lockProjectForDelete(
+  client: PoolClient,
+  input: { organizationId: string; projectId: string },
+): Promise<boolean> {
+  const result = await client.query("SELECT 1 FROM projects WHERE id = $1 AND organization_id = $2 FOR UPDATE", [
+    input.projectId,
+    input.organizationId,
+  ]);
+  return (result.rowCount ?? 0) > 0;
+}
+
 export async function deleteProject(
   client: PoolClient,
   input: { organizationId: string; projectId: string },

@@ -1,8 +1,9 @@
 import "server-only";
 import { withAuthorizedTenantTransaction } from "../auth/tenant-authorization";
+import { deleteProjectWithBlobCleanup } from "../storage/blob-cleanup-ops";
+import { getObjectStorage } from "../storage/object-storage-service";
 import {
   createProject as createProjectInTransaction,
-  deleteProject as deleteProjectInTransaction,
   getProject as getProjectInTransaction,
   listProjects as listProjectsInTransaction,
   updateProject as updateProjectInTransaction,
@@ -65,7 +66,8 @@ export async function deleteProject(input: {
   actorUserId: string;
   projectId: string;
 }): Promise<boolean> {
-  return withAuthorizedTenantTransaction(input.actorUserId, input.organizationId, "project:delete", (client) =>
-    deleteProjectInTransaction(client, { organizationId: input.organizationId, projectId: input.projectId }),
+  return deleteProjectWithBlobCleanup(
+    { runTenantTransaction: withAuthorizedTenantTransaction, storage: getObjectStorage() },
+    input,
   );
 }
